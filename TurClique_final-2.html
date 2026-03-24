@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>TurClique</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{background:#0d0820;color:#fff;font-family:'Nunito',sans-serif;height:100%;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;}
+::-webkit-scrollbar{width:3px;} ::-webkit-scrollbar-thumb{background:#7c3aed;border-radius:2px;}
+header{position:fixed;top:0;left:0;right:0;height:52px;z-index:50;background:rgba(13,8,32,.97);border-bottom:1px solid rgba(126,34,206,.5);display:flex;align-items:center;justify-content:center;}
+header h1{font-family:'Fredoka One',cursive;font-size:1.35rem;color:#facc15;text-shadow:0 0 18px rgba(255,215,0,.5);letter-spacing:.08em;}
+#adminTrigger{cursor:pointer;position:relative;display:inline-block;}
+#adminDot{position:absolute;top:-3px;right:-6px;background:#c026d3;color:#fff;font-size:.45rem;font-weight:900;border-radius:6px;padding:1px 3px;display:none;}
+nav{position:fixed;bottom:0;left:0;right:0;height:56px;z-index:50;background:rgba(13,8,32,.97);border-top:1px solid rgba(126,34,206,.5);display:flex;}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;border:none;color:#6b5f8a;font-family:'Nunito',sans-serif;font-size:.58rem;font-weight:800;cursor:pointer;border-top:2px solid transparent;transition:color .15s;}
+.nb .ni{font-size:1.1rem;line-height:1;}
+.nb.on{color:#facc15;border-top-color:#facc15;}
+main{position:fixed;top:52px;bottom:56px;left:0;right:0;overflow:hidden;}
+.tab{display:none;position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.tab.on{display:block;}
+.stabs{display:flex;border-bottom:1px solid rgba(126,34,206,.35);background:rgba(0,0,0,.25);flex-shrink:0;position:sticky;top:0;z-index:10;}
+.stab{flex:1;padding:9px 4px;background:none;border:none;color:#6b5f8a;font-family:'Nunito',sans-serif;font-size:.68rem;font-weight:800;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;}
+.stab.on{color:#facc15;border-bottom-color:#facc15;}
+.spanel{display:none;flex-direction:column;align-items:center;gap:14px;padding:14px 14px 28px;}
+.spanel.on{display:flex;}
+#bgc{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.score-card{width:100%;max-width:26rem;background:rgba(88,28,135,.55);border:1px solid rgba(126,34,206,.5);border-radius:16px;padding:14px;backdrop-filter:blur(6px);}
+.score-num{font-family:'Fredoka One',cursive;font-size:2rem;color:#fde68a;text-align:center;}
+.score-unit{font-size:.82rem;color:#c4b5fd;text-align:center;margin-top:2px;}
+.score-row{display:flex;justify-content:space-between;margin-top:6px;font-size:.72rem;color:#c4b5fd;}
+.score-row b{color:#facc15;}
+.cookie-btn{width:11rem;height:11rem;border-radius:50%;border:4px solid #eab308;box-shadow:0 0 40px rgba(255,215,0,.35);background:linear-gradient(135deg,#581c87,#1e0a3c);cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;touch-action:none;transition:transform .07s;}
+.cookie-btn:active{transform:scale(.88);}
+.cookie-btn .ce{font-size:4.5rem;pointer-events:none;filter:drop-shadow(0 0 10px rgba(255,215,0,.5));}
+.ping{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(250,204,21,.3);animation:ping 1.6s ease-in-out infinite;}
+@keyframes ping{0%{transform:scale(1);opacity:.7}75%,100%{transform:scale(1.45);opacity:0}}
+.rb-card{width:100%;max-width:26rem;background:rgba(88,28,135,.35);border:1px solid rgba(126,34,206,.35);border-radius:12px;padding:14px;}
+.rb-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px;}
+.rb-info .ri-title{font-size:.82rem;font-weight:800;color:#e9d5ff;}
+.rb-info .ri-cost{font-size:.7rem;color:#a78bfa;margin-top:2px;}
+.rb-info .ri-mult{font-size:.7rem;color:#facc15;margin-top:1px;}
+.rb-btn{padding:8px 14px;border-radius:10px;border:none;font-family:'Nunito',sans-serif;font-weight:800;font-size:.8rem;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.rb-btn.ready{background:linear-gradient(135deg,#7c3aed,#c026d3);color:#fff;box-shadow:0 0 18px rgba(192,38,211,.4);}
+.rb-btn.ready:active{transform:scale(.95);}
+.rb-btn.locked{background:rgba(88,28,135,.4);color:#6b5f8a;cursor:not-allowed;}
+.pb-bg{background:#1e0a3c;border-radius:999px;height:7px;}
+.pb-fill{height:7px;border-radius:999px;background:linear-gradient(to right,#eab308,#f97316);transition:width .5s;}
+.pb-pct{font-size:.65rem;color:#a78bfa;text-align:right;margin-top:3px;}
+.upg-btn{width:100%;padding:11px 12px;background:rgba(88,28,135,.35);border:1px solid rgba(126,34,206,.25);border-radius:12px;color:#fff;display:flex;align-items:center;gap:10px;font-family:'Nunito',sans-serif;text-align:left;cursor:pointer;transition:all .15s;}
+.upg-btn.can{border-color:#eab308;background:rgba(255,215,0,.06);}
+.upg-btn:disabled{opacity:.3;cursor:not-allowed;}
+.upg-btn:active:not(:disabled){transform:scale(.97);}
+.upg-ic{font-size:1.6rem;flex-shrink:0;width:36px;text-align:center;}
+.upg-name{font-weight:800;font-size:.8rem;color:#e9d5ff;}
+.upg-count{color:#facc15;}
+.upg-price{color:#facc15;font-size:.7rem;}
+.upg-desc{color:#a78bfa;font-size:.65rem;margin-top:1px;}
+.prem-head{width:100%;max-width:26rem;text-align:center;}
+.prem-head h2{font-family:'Fredoka One',cursive;font-size:1.1rem;background:linear-gradient(135deg,#facc15,#f97316,#c026d3);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.prem-head p{font-size:.68rem;color:#a78bfa;margin-top:3px;}
+.prem-bal{display:inline-flex;align-items:center;gap:6px;background:rgba(255,215,0,.08);border:1px solid rgba(255,215,0,.25);border-radius:20px;padding:4px 12px;margin-top:6px;font-size:.75rem;font-weight:800;color:#facc15;}
+.prem-stitle{width:100%;max-width:26rem;font-family:'Fredoka One',cursive;color:#c4b5fd;font-size:.82rem;padding-left:10px;border-left:3px solid #7c3aed;align-self:flex-start;}
+.prem-item{width:100%;max-width:26rem;padding:12px;background:rgba(20,8,50,.8);border:1px solid rgba(192,38,211,.3);border-radius:12px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .15s;}
+.prem-item:hover{border-color:#c026d3;box-shadow:0 0 14px rgba(192,38,211,.2);}
+.prem-item:active{transform:scale(.97);}
+.prem-item[disabled]{opacity:.35;cursor:not-allowed;}
+.prem-item.active{border-color:rgba(74,222,128,.5);background:rgba(74,222,128,.04);}
+.prem-ic{font-size:1.8rem;flex-shrink:0;width:38px;text-align:center;}
+.prem-body{flex:1;}
+.prem-name{font-weight:800;font-size:.82rem;color:#e9d5ff;}
+.prem-desc{font-size:.67rem;color:#a78bfa;margin-top:2px;line-height:1.3;}
+.prem-effect{font-size:.67rem;color:#4ade80;margin-top:2px;font-weight:800;}
+.prem-tbar-bg{background:rgba(0,0,0,.4);border-radius:4px;height:4px;margin-top:5px;}
+.prem-tbar-fill{height:4px;border-radius:4px;background:linear-gradient(to right,#4ade80,#facc15);transition:width 1s;}
+.prem-timer-txt{font-size:.62rem;color:#4ade80;font-weight:800;margin-top:2px;}
+.prem-price-col{flex-shrink:0;text-align:right;}
+.prem-price-val{font-family:'Fredoka One',cursive;font-size:.88rem;color:#facc15;display:block;}
+.prem-price-sub{font-size:.6rem;color:#a78bfa;}
+.prem-active-lbl{font-size:.62rem;color:#4ade80;font-weight:800;display:block;}
+.prem-extend-lbl{font-size:.58rem;color:#facc15;cursor:pointer;margin-top:2px;}
+.food-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:100%;}
+.fc{aspect-ratio:1;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.2rem;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.02);position:relative;}
+.fc.lk{filter:grayscale(1) brightness(.18);}
+.fc.dn{border-color:rgba(255,255,255,.15);background:rgba(255,215,0,.04);}
+.fc.cur{border-color:#eab308;box-shadow:0 0 10px rgba(234,179,8,.5);animation:cglow 1.4s infinite alternate;}
+@keyframes cglow{from{box-shadow:0 0 4px rgba(234,179,8,.3)}to{box-shadow:0 0 16px rgba(234,179,8,.7)}}
+.fc-num{font-size:.32rem;color:#6b5f8a;position:absolute;top:2px;left:3px;}
+.fc-name{font-size:.28rem;color:#6b5f8a;position:absolute;bottom:2px;text-align:center;width:100%;overflow:hidden;white-space:nowrap;}
+.ach-list{width:100%;display:flex;flex-direction:column;gap:5px;}
+.ach-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.02);filter:grayscale(1) brightness(.4);}
+.ach-item.on{filter:none;background:rgba(255,215,0,.06);border-color:rgba(255,215,0,.3);}
+.ach-icon{width:26px;height:26px;border-radius:6px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:.52rem;color:#6b5f8a;font-weight:900;flex-shrink:0;text-align:center;}
+.ach-item.on .ach-icon{background:rgba(255,215,0,.15);color:#facc15;}
+.ach-txt{flex:1;}
+.ach-name{font-weight:800;font-size:.78rem;color:#e9d5ff;}
+.ach-item.on .ach-name{color:#facc15;}
+.ach-cond{font-size:.65rem;color:#a78bfa;margin-top:1px;}
+.ach-badge{font-size:.58rem;padding:2px 7px;border-radius:6px;background:rgba(74,222,128,.12);color:#4ade80;border:1px solid rgba(74,222,128,.25);flex-shrink:0;}
+.lb-wrap{width:100%;max-width:26rem;}
+.lb-profile{background:rgba(255,215,0,.05);border:1px solid rgba(255,215,0,.2);border-radius:12px;padding:12px;margin-bottom:14px;}
+.lb-label{font-size:.68rem;color:#a78bfa;font-weight:800;display:block;margin-bottom:5px;}
+.lb-inp{background:rgba(255,255,255,.07);border:1px solid rgba(255,215,0,.35);color:#fff;padding:8px 12px;border-radius:8px;font-family:'Nunito',sans-serif;font-size:.82rem;width:100%;outline:none;}
+.lb-inp:focus{border-color:#facc15;}
+.lb-actions{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;}
+.lb-myscore{font-size:.68rem;color:#a78bfa;flex:1;}
+.lb-myscore b{color:#facc15;display:block;font-size:.82rem;}
+.lb-item{display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(88,28,135,.35);border:1px solid rgba(126,34,206,.25);border-radius:10px;margin-bottom:5px;}
+.lb-item.me{border-color:#facc15;background:rgba(255,215,0,.06);}
+.lb-rank{font-family:'Fredoka One',cursive;width:32px;text-align:center;font-size:1rem;color:#a78bfa;flex-shrink:0;}
+.lb-rank.g1{color:#facc15;} .lb-rank.g2{color:#d1d5db;} .lb-rank.g3{color:#cd7f32;}
+.lb-av{font-size:1.3rem;flex-shrink:0;}
+.lb-info{flex:1;overflow:hidden;}
+.lb-name{font-weight:800;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lb-meta{font-size:.62rem;color:#a78bfa;}
+.lb-score{font-family:'Fredoka One',cursive;color:#facc15;font-size:.9rem;flex-shrink:0;}
+.lb-rb{display:inline-block;background:linear-gradient(135deg,#7c3aed,#c026d3);font-size:.52rem;padding:1px 5px;border-radius:6px;color:#fff;margin-left:3px;}
+.lb-online-bar{display:flex;align-items:center;gap:7px;padding:8px 12px;background:rgba(74,222,128,.06);border:1px solid rgba(74,222,128,.2);border-radius:10px;margin-bottom:10px;font-size:.7rem;color:#4ade80;}
+.lb-online-dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px #4ade80;animation:blink 1.5s infinite;flex-shrink:0;}
+.lb-loading{text-align:center;padding:20px;color:#a78bfa;font-size:.78rem;}
+.chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 52px - 56px - 38px);}
+.chat-head{padding:8px 12px;background:rgba(88,28,135,.4);border-bottom:1px solid rgba(126,34,206,.3);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.chat-head h3{font-family:'Fredoka One',cursive;font-size:.9rem;color:#facc15;}
+.chat-status{font-size:.62rem;color:#a78bfa;display:flex;align-items:center;gap:4px;}
+.chat-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 5px #4ade80;animation:blink 1.5s infinite;}
+.chat-dot.off{background:#f87171;box-shadow:0 0 5px #f87171;animation:none;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+.chat-msgs{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:6px;scroll-behavior:smooth;}
+.chat-msg{display:flex;flex-direction:column;max-width:82%;}
+.chat-msg.me{align-self:flex-end;align-items:flex-end;}
+.chat-msg.other{align-self:flex-start;align-items:flex-start;}
+.chat-msg.sys{align-self:center;align-items:center;}
+.chat-meta{font-size:.58rem;color:#a78bfa;display:flex;gap:5px;margin-bottom:2px;}
+.chat-meta .cn{font-weight:800;color:#c4b5fd;}
+.chat-meta .cn.me{color:#facc15;}
+.chat-bubble{padding:7px 11px;border-radius:12px;font-size:.78rem;line-height:1.4;word-break:break-word;}
+.chat-msg.me .chat-bubble{background:linear-gradient(135deg,#7c3aed,#6d28d9);color:#fff;border-bottom-right-radius:3px;}
+.chat-msg.other .chat-bubble{background:rgba(88,28,135,.5);border:1px solid rgba(126,34,206,.3);color:#e9d5ff;border-bottom-left-radius:3px;}
+.chat-msg.sys .chat-bubble{background:rgba(255,215,0,.07);border:1px solid rgba(255,215,0,.18);color:#a78bfa;font-size:.68rem;border-radius:20px;padding:3px 10px;}
+.chat-input-row{padding:8px 10px;background:rgba(13,8,32,.9);border-top:1px solid rgba(126,34,206,.35);display:flex;gap:7px;flex-shrink:0;}
+.chat-inp{flex:1;background:rgba(88,28,135,.3);border:1px solid rgba(126,34,206,.45);color:#fff;padding:8px 12px;border-radius:18px;font-family:'Nunito',sans-serif;font-size:.78rem;outline:none;}
+.chat-inp:focus{border-color:#facc15;}
+.chat-inp::placeholder{color:#6b5f8a;}
+.chat-send{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#c026d3);border:none;color:#fff;font-size:.9rem;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.chat-send:active{transform:scale(.9);}
+.no-pseudo-msg{text-align:center;padding:30px 16px;color:#a78bfa;font-size:.8rem;}
+.no-pseudo-msg b{color:#facc15;display:block;font-size:1rem;margin-bottom:8px;}
+.goto-btn{margin-top:10px;padding:8px 18px;background:linear-gradient(135deg,#7c3aed,#c026d3);border:none;border-radius:18px;color:#fff;font-family:'Nunito',sans-serif;font-weight:800;font-size:.75rem;cursor:pointer;}
+.clan-tabs{display:flex;border-bottom:1px solid rgba(126,34,206,.35);background:rgba(0,0,0,.2);flex-shrink:0;position:sticky;top:0;z-index:10;}
+.clan-tab{flex:1;padding:9px 4px;background:none;border:none;color:#6b5f8a;font-family:'Nunito',sans-serif;font-size:.62rem;font-weight:800;cursor:pointer;border-bottom:2px solid transparent;}
+.clan-tab.on{color:#facc15;border-bottom-color:#facc15;}
+.clan-panel{display:none;flex-direction:column;gap:12px;padding:12px 12px 28px;}
+.clan-panel.on{display:flex;}
+.clan-card{background:rgba(88,28,135,.5);border:1px solid rgba(192,38,211,.45);border-radius:14px;padding:14px;}
+.clan-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.clan-emoji{font-size:2.4rem;}
+.clan-info h3{font-family:'Fredoka One',cursive;font-size:1.1rem;color:#facc15;}
+.clan-tag-badge{font-size:.62rem;color:#a78bfa;background:rgba(126,34,206,.3);padding:2px 7px;border-radius:6px;display:inline-block;margin-top:2px;}
+.clan-role{font-size:.62rem;margin-top:3px;}
+.clan-role.chef{color:#facc15;} .clan-role.membre{color:#a78bfa;}
+.clan-stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+.clan-stat{background:rgba(0,0,0,.3);border-radius:8px;padding:6px 10px;text-align:center;flex:1;min-width:60px;}
+.clan-stat-val{font-family:'Fredoka One',cursive;font-size:.9rem;color:#facc15;}
+.clan-stat-lbl{font-size:.58rem;color:#a78bfa;}
+.clan-members h4{font-size:.72rem;font-weight:800;color:#c4b5fd;margin-bottom:5px;}
+.cm-row{display:flex;align-items:center;gap:6px;padding:5px 8px;background:rgba(0,0,0,.25);border-radius:7px;margin-bottom:3px;font-size:.72rem;}
+.cm-rank{font-size:.65rem;color:#a78bfa;width:16px;}
+.cm-food{font-size:.95rem;}
+.cm-name{flex:1;font-weight:700;}
+.cm-chef-badge{font-size:.58rem;color:#facc15;background:rgba(255,215,0,.12);padding:1px 5px;border-radius:5px;}
+.cm-score{color:#facc15;font-size:.65rem;}
+.clan-desc{background:rgba(0,0,0,.2);border-radius:8px;padding:7px 10px;font-size:.72rem;color:#a78bfa;font-style:italic;margin-bottom:8px;}
+.clan-form{background:rgba(88,28,135,.3);border:1px solid rgba(126,34,206,.3);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:9px;}
+.clan-form h3{font-family:'Fredoka One',cursive;font-size:.95rem;color:#facc15;}
+.clan-form label{font-size:.67rem;color:#a78bfa;font-weight:800;}
+.clan-inp{background:rgba(255,255,255,.07);border:1px solid rgba(126,34,206,.45);color:#fff;padding:8px 12px;border-radius:8px;font-family:'Nunito',sans-serif;font-size:.8rem;width:100%;outline:none;}
+.clan-inp:focus{border-color:#facc15;}
+.emoji-picker{display:flex;flex-wrap:wrap;gap:5px;}
+.ep-btn{font-size:1.3rem;width:36px;height:36px;border-radius:7px;border:2px solid transparent;background:rgba(255,255,255,.05);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s;}
+.ep-btn.sel{border-color:#facc15;background:rgba(255,215,0,.12);}
+.search-row{display:flex;gap:7px;}
+.search-row .clan-inp{flex:1;}
+.clan-list-item{display:flex;align-items:center;gap:9px;padding:10px 12px;background:rgba(88,28,135,.3);border:1px solid rgba(126,34,206,.25);border-radius:10px;cursor:pointer;transition:all .15s;margin-bottom:6px;}
+.clan-list-item:hover{border-color:#c026d3;}
+.cli-emoji{font-size:1.6rem;flex-shrink:0;}
+.cli-info{flex:1;}
+.cli-name{font-weight:800;font-size:.82rem;color:#e9d5ff;}
+.cli-tag{font-size:.62rem;color:#a78bfa;background:rgba(126,34,206,.25);padding:1px 6px;border-radius:5px;}
+.cli-members{font-size:.65rem;color:#a78bfa;margin-top:2px;}
+.cli-score{font-family:'Fredoka One',cursive;color:#facc15;font-size:.85rem;}
+.cli-source{font-size:.55rem;color:#4ade80;margin-top:2px;}
+.no-clan-msg{text-align:center;padding:24px 16px;color:#a78bfa;font-size:.78rem;}
+.no-clan-msg b{color:#facc15;display:block;font-size:.95rem;margin-bottom:6px;}
+.no-clan-btns{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap;}
+.btn{padding:9px 18px;border:none;border-radius:10px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.78rem;cursor:pointer;transition:all .15s;}
+.btn:active{transform:scale(.96);}
+.btn.purple{background:linear-gradient(135deg,#7c3aed,#c026d3);color:#fff;}
+.btn.green{background:linear-gradient(135deg,#059669,#10b981);color:#fff;}
+.btn.red{background:rgba(239,68,68,.25);border:1px solid #ef4444;color:#f87171;}
+.btn.gold{background:linear-gradient(135deg,#d97706,#facc15);color:#000;}
+.btn.blue{background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;}
+.btn.gray{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);color:#c4b5fd;}
+.btn.full{width:100%;}
+.btn.sm{padding:6px 12px;font-size:.7rem;}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:999;align-items:center;justify-content:center;}
+.overlay.on{display:flex;}
+.modal{background:linear-gradient(135deg,#0d0820,#1a0535);border:2px solid var(--mc,#7c3aed);border-radius:16px;padding:20px;max-width:380px;width:92%;max-height:85vh;overflow-y:auto;}
+.modal h2{font-family:'Fredoka One',cursive;color:var(--mc,#facc15);font-size:1.15rem;margin-bottom:4px;}
+.modal-sub{font-size:.68rem;color:#a78bfa;margin-bottom:14px;}
+.admin-section{margin-bottom:14px;}
+.admin-section h3{font-size:.75rem;font-weight:800;color:#facc15;margin-bottom:7px;padding-bottom:3px;border-bottom:1px solid rgba(255,215,0,.18);}
+.admin-row{display:flex;gap:7px;align-items:center;margin-bottom:6px;flex-wrap:wrap;}
+.admin-inp{flex:1;min-width:90px;background:rgba(255,255,255,.07);border:1px solid rgba(192,38,211,.4);color:#fff;padding:7px 10px;border-radius:8px;font-family:'Nunito',sans-serif;font-size:.78rem;outline:none;}
+.admin-inp:focus{border-color:#c026d3;}
+.banned-list{max-height:160px;overflow-y:auto;margin-top:5px;}
+.banned-row{display:flex;align-items:center;justify-content:space-between;padding:5px 8px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:7px;margin-bottom:3px;font-size:.7rem;gap:6px;flex-wrap:wrap;}
+.banned-row .br-info{flex:1;color:#f87171;min-width:0;}
+.banned-row .br-exp{font-size:.6rem;color:#a78bfa;margin-top:1px;}
+/* ── Écran de ban ── */
+#banScreen{display:none;position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#0d0820 0%,#1a0530 100%);flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;}
+#banScreen.on{display:flex;}
+#banScreen .bs-icon{font-size:5rem;animation:bsShake 1.5s ease-in-out infinite;}
+@keyframes bsShake{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+#banScreen h1{font-family:'Fredoka One',cursive;font-size:1.8rem;color:#ef4444;text-shadow:0 0 24px rgba(239,68,68,.6);text-align:center;}
+#banScreen .bs-reason{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.35);border-radius:12px;padding:12px 16px;max-width:320px;width:100%;text-align:center;}
+#banScreen .bs-reason p{font-size:.82rem;color:#fca5a5;line-height:1.5;}
+#banScreen .bs-reason b{color:#f87171;font-size:.72rem;display:block;margin-bottom:4px;}
+#banScreen .bs-exp{font-size:.75rem;color:#a78bfa;text-align:center;}
+#banScreen .bs-exp span{color:#facc15;font-weight:800;}
+#banScreen .bs-footer{font-size:.65rem;color:#4b4070;text-align:center;margin-top:8px;}
+#toasts{position:fixed;top:60px;right:10px;z-index:500;display:flex;flex-direction:column;gap:6px;max-width:22rem;pointer-events:none;}
+.toast{background:linear-gradient(135deg,#1a0535,#0d0820);border:2px solid #facc15;border-radius:12px;padding:9px 12px;display:flex;gap:9px;align-items:center;animation:tIn .35s cubic-bezier(.175,.885,.32,1.275);box-shadow:0 5px 24px rgba(0,0,0,.7);}
+.toast.out{animation:tOut .3s ease-in forwards;}
+@keyframes tIn{from{opacity:0;transform:translateX(110%)}to{opacity:1;transform:translateX(0)}}
+@keyframes tOut{to{opacity:0;transform:translateX(110%)}}
+.t-ic{font-size:1.3rem;}
+.t-tt{font-weight:800;font-size:.75rem;color:#facc15;}
+.t-td{font-size:.65rem;color:#a78bfa;}
+.float-txt{position:fixed;font-family:'Fredoka One',cursive;font-size:1rem;color:#facc15;pointer-events:none;z-index:998;animation:floatUp .9s ease-out forwards;}
+@keyframes floatUp{0%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-130px)}}
+#rbovl{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:900;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;}
+#rbovl.on{display:flex;}
+#rbovl .rb-emoji{font-size:6rem;animation:rbPop 1.2s ease-out;}
+@keyframes rbPop{0%{transform:scale(0) rotate(-180deg);opacity:0}70%{transform:scale(1.2) rotate(8deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+#rbovl h2{font-family:'Fredoka One',cursive;font-size:1.8rem;color:#c026d3;text-shadow:0 0 30px #c026d3;text-align:center;}
+#rbovl p{color:#a78bfa;font-size:.85rem;text-align:center;padding:0 20px;}
+#mstone{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);background:linear-gradient(135deg,#0d0820,#2d1458);border:3px solid #facc15;border-radius:16px;padding:20px 28px;text-align:center;z-index:400;pointer-events:none;opacity:0;box-shadow:0 0 50px rgba(255,215,0,.35);transition:transform .35s cubic-bezier(.175,.885,.32,1.275),opacity .25s;min-width:240px;max-width:88vw;}
+#mstone.on{transform:translate(-50%,-50%) scale(1);opacity:1;}
+#ms-em{font-size:2.6rem;margin-bottom:5px;}
+#ms-tt{font-family:'Fredoka One',cursive;font-size:1.25rem;color:#facc15;}
+#ms-sub{font-size:.75rem;color:#a78bfa;margin-top:3px;}
+#ms-cnt{font-family:'Fredoka One',cursive;font-size:.85rem;color:#c4b5fd;margin-top:4px;}
+@keyframes spin360{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.4)}100%{transform:rotate(360deg) scale(1)}}
+@keyframes bounce3{0%,100%{transform:translateY(0) scale(1)}25%{transform:translateY(-22px) scale(1.15)}50%{transform:translateY(-8px) scale(.97)}75%{transform:translateY(-14px) scale(1.08)}}
+@keyframes wobble{0%,100%{transform:rotate(0)}15%{transform:rotate(-13deg) scale(1.12)}30%{transform:rotate(10deg) scale(1.09)}50%{transform:rotate(-7deg) scale(1.06)}70%{transform:rotate(5deg) scale(1.03)}}
+@keyframes rainbow{0%{filter:drop-shadow(0 0 12px #f00) hue-rotate(0deg)}50%{filter:drop-shadow(0 0 18px #0f0) hue-rotate(180deg) brightness(1.3)}100%{filter:drop-shadow(0 0 12px #f00) hue-rotate(360deg)}}
+@keyframes nova{0%{transform:scale(1)}25%{transform:scale(2) rotate(90deg);filter:brightness(3)}50%{transform:scale(.5) rotate(180deg)}75%{transform:scale(1.6) rotate(270deg)}100%{transform:scale(1) rotate(360deg)}}
+@keyframes shk{0%,100%{transform:translate(0,0)}10%{transform:translate(-6px,3px)}30%{transform:translate(6px,-3px)}50%{transform:translate(-4px,4px)}70%{transform:translate(4px,-4px)}90%{transform:translate(-2px,2px)}}
+.conf{position:fixed;pointer-events:none;z-index:997;animation:cfFall var(--d) ease-in forwards;}
+@keyframes cfFall{0%{opacity:1;top:-10px;transform:rotate(0deg)}100%{opacity:0;top:110vh;transform:rotate(720deg) translateX(80px)}}
+.part{position:fixed;pointer-events:none;z-index:996;font-size:1.1rem;animation:partFade var(--d) ease-out forwards;}
+@keyframes partFade{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(0)}}
+</style>
+</head>
+<body>
+<canvas id="bgc"></canvas>
+<div id="rbovl"><div class="rb-emoji" id="rb-em">✨</div><h2 id="rb-h">RENAISSANCE !</h2><p id="rb-p">...</p></div>
+<div id="mstone"><div id="ms-em">🎉</div><div id="ms-tt">BRAVO</div><div id="ms-sub"></div><div id="ms-cnt"></div></div>
+<div id="toasts"></div>
+<div id="confirmOvl" class="overlay"><div class="modal" style="--mc:#ef4444;text-align:center;">
+  <div id="conf-em" style="font-size:2.5rem;margin-bottom:8px;"></div>
+  <h2 id="conf-tt"></h2>
+  <p id="conf-sub" class="modal-sub" style="margin-top:4px;"></p>
+  <div style="display:flex;gap:10px;justify-content:center;margin-top:14px;">
+    <button class="btn red" id="conf-yes"></button>
+    <button class="btn gray" onclick="closeConfirm()">Annuler</button>
+  </div>
+</div></div>
+<div id="adminOvl" class="overlay" onclick="if(event.target===this)closeAdmin()">
+<div class="modal" style="--mc:#c026d3;width:92%;max-width:380px;">
+  <h2>⚙️ Panel Admin</h2>
+  <p class="modal-sub">Clic 5× sur le 🍪 pour accéder</p>
+  <div class="admin-section">
+    <h3>🍪 Donner des cookies (à moi)</h3>
+    <div class="admin-row">
+      <input type="number" id="adSelfAmt" class="admin-inp" placeholder="Montant...">
+      <select id="adSelfMult" class="admin-inp" style="flex:0 0 70px;">
+        <option value="1">×1</option><option value="1000">×k</option>
+        <option value="1000000">×M</option><option value="1000000000">×Md</option>
+      </select>
+      <button class="btn green sm" onclick="adminGiveSelf()">💰</button>
+    </div>
+    <div class="admin-row">
+      <button class="btn gold sm" onclick="adminGiveSelf(1e6)">+1M</button>
+      <button class="btn gold sm" onclick="adminGiveSelf(1e9)">+1Md</button>
+      <button class="btn gold sm" onclick="adminGiveSelf(1e12)">+1T</button>
+      <button class="btn gold sm" onclick="adminGiveSelf(1e15)">+1Q</button>
+    </div>
+  </div>
+  <div class="admin-section">
+    <h3>🎁 Donner des cookies (à un joueur)</h3>
+    <div class="admin-row">
+      <input type="text" id="adTargetName" class="admin-inp" placeholder="Pseudo...">
+      <input type="number" id="adTargetAmt" class="admin-inp" placeholder="Montant...">
+      <button class="btn purple sm" onclick="adminGiveOther()">🎁</button>
+    </div>
+  </div>
+  <div class="admin-section">
+    <h3>✨ Donner des renaissances (à un joueur)</h3>
+    <div class="admin-row">
+      <input type="text" id="adRbTargetName" class="admin-inp" placeholder="Pseudo...">
+      <input type="number" id="adRbTargetAmt" class="admin-inp" placeholder="Nb renaissances..." min="1" max="99">
+      <button class="btn purple sm" onclick="adminGiveRb()">✨</button>
+    </div>
+  </div>
+  <div class="admin-section">
+    <h3>🔨 Bannir du jeu</h3>
+    <div class="admin-row">
+      <input type="text" id="adBanName" class="admin-inp" placeholder="Pseudo...">
+      <input type="text" id="adBanReason" class="admin-inp" placeholder="Raison...">
+    </div>
+    <div class="admin-row">
+      <select id="adBanDur" class="admin-inp">
+        <option value="3600">1 heure</option>
+        <option value="86400">24 heures</option>
+        <option value="604800">7 jours</option>
+        <option value="-1" selected>Permanent</option>
+      </select>
+      <button class="btn red sm" onclick="adminBan()">🔨 Bannir</button>
+    </div>
+    <div class="banned-list" id="bannedList"></div>
+  </div>
+  <div class="admin-section">
+    <h3>✅ Débannir un joueur</h3>
+    <div class="admin-row">
+      <input type="text" id="adUnbanName" class="admin-inp" placeholder="Pseudo à débannir...">
+      <button class="btn green sm" onclick="adminUnbanByName()">✅ Débannir</button>
+    </div>
+  </div>
+  <div class="admin-section">
+    <h3>♻️ Renaissances</h3>
+    <div class="admin-row">
+      <input type="number" id="adRbVal" class="admin-inp" placeholder="Niveau (0-99)">
+      <button class="btn purple sm" onclick="adminSetRb()">Définir</button>
+      <button class="btn green sm" onclick="adminAddRb()">+1</button>
+    </div>
+  </div>
+  <button class="btn gray full" onclick="closeAdmin()">✕ Fermer</button>
+</div></div>
+
+<!-- Écran de ban -->
+<div id="banScreen">
+  <div class="bs-icon">🔨</div>
+  <h1>Tu es banni !</h1>
+  <div class="bs-reason">
+    <b>Raison du ban :</b>
+    <p id="bs-reason-txt">Non précisée</p>
+  </div>
+  <div class="bs-exp">Expire : <span id="bs-exp-txt">Jamais</span></div>
+  <div class="bs-footer">Contacte un administrateur pour contester.</div>
+</div>
+
+<header>
+  <h1><span id="adminTrigger">🍪</span><span id="adminDot"></span> TURCLIQUE 🍪</h1>
+</header>
+
+<main>
+  <div class="tab on" id="tab-game">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:16px;padding:14px 14px 28px;">
+      <div class="score-card">
+        <div class="score-num" id="scoreDisp">0</div>
+        <div class="score-unit" id="unitDisp">cookies</div>
+        <div class="score-row"><span>par clic : <b id="pcDisp">+1</b></span><span>par sec : <b id="cpsDisp">0</b></span></div>
+        <div class="score-row"><span>total : <b id="totalDisp">0</b></span><span>renaissance : <b id="rbDisp">niv.0</b></span></div>
+      </div>
+      <button class="cookie-btn" id="cookieBtn"><span class="ce" id="cookieEm">🍪</span><span class="ping"></span></button>
+      <div class="rb-card">
+        <div class="rb-top">
+          <div class="rb-info">
+            <div class="ri-title" id="rbTitle">Renaissance (niv.0 → 1)</div>
+            <div class="ri-cost" id="rbCost">Coût : 1M total</div>
+            <div class="ri-mult" id="rbMult">×1.5 production</div>
+          </div>
+          <button class="rb-btn locked" id="rbBtn" onclick="doRebirth()">✨ Renaître</button>
+        </div>
+        <div class="pb-bg"><div class="pb-fill" id="pbFill" style="width:0%"></div></div>
+        <div class="pb-pct" id="pbPct">0%</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+        <button class="btn gray sm" onclick="saveGame()">💾 Sauver</button>
+        <button class="btn red sm" onclick="resetGame()">🗑️ Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab" id="tab-shop">
+    <div class="stabs">
+      <button class="stab on" id="st0" onclick="showShopTab(0)">🏪 Bâtiments</button>
+      <button class="stab" id="st1" onclick="showShopTab(1)">💎 Spéciale</button>
+    </div>
+    <div class="spanel on" id="sp0" style="gap:6px;"></div>
+    <div class="spanel" id="sp1">
+      <div class="prem-head">
+        <h2>💎 Boutique Spéciale</h2>
+        <p>Bonus temporaires — rechargeable avec tes cookies</p>
+        <div class="prem-bal">💰 <span id="premBal">0</span></div>
+      </div>
+      <div id="premItems" style="width:100%;display:flex;flex-direction:column;gap:8px;max-width:26rem;"></div>
+    </div>
+  </div>
+
+  <div class="tab" id="tab-index">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px 14px 28px;">
+      <div style="font-family:'Fredoka One',cursive;color:#facc15;font-size:1rem;width:100%;text-align:center;">🍽️ Aliments — <span id="foodCount">1</span>/100</div>
+      <div class="food-grid" id="foodGrid"></div>
+    </div>
+  </div>
+
+  <div class="tab" id="tab-ach">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 14px 28px;">
+      <div style="font-family:'Fredoka One',cursive;color:#facc15;font-size:1rem;width:100%;text-align:center;">🏆 Succès — <span id="achCount">0</span>/<span id="achTotal">0</span></div>
+      <div class="ach-list" id="achList" style="max-width:26rem;"></div>
+    </div>
+  </div>
+
+  <div class="tab" id="tab-social">
+    <div class="stabs">
+      <button class="stab on" id="soc0" onclick="showSocialTab(0)">🌍 Classement</button>
+      <button class="stab" id="soc1" onclick="showSocialTab(1)">💬 Chat Mondial</button>
+    </div>
+    <div class="spanel on" id="socp0">
+      <div class="lb-wrap">
+        <div class="lb-profile">
+          <label class="lb-label">Ton pseudo</label>
+          <input type="text" id="pseudoInp" class="lb-inp" placeholder="Entre ton pseudo..." maxlength="15">
+          <div class="lb-actions">
+            <div class="lb-myscore">Mon meilleur<b id="myScore">-</b></div>
+            <button class="btn purple sm" onclick="submitScore()">🚀 Soumettre</button>
+          </div>
+        </div>
+        <div id="lbOnlineBar"></div>
+        <div id="lbList"><div class="lb-loading">⏳ Chargement des scores...</div></div>
+      </div>
+    </div>
+    <div class="spanel" id="socp1" style="padding:0;">
+      <div class="chat-wrap">
+        <div class="chat-head">
+          <h3>💬 Chat Mondial</h3>
+          <div class="chat-status"><span class="chat-dot off" id="chatDot"></span><span id="chatStatusTxt">...</span></div>
+        </div>
+        <div class="chat-msgs" id="chatMsgs"></div>
+        <div class="chat-input-row" id="chatInputRow" style="display:none;">
+          <input type="text" id="chatInp" class="chat-inp" placeholder="Ton message..." maxlength="120" autocomplete="off">
+          <button class="chat-send" id="chatSendBtn">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab" id="tab-clan">
+    <div class="clan-tabs">
+      <button class="clan-tab on" id="ct0" onclick="showClanTab(0)">🏰 Mon Clan</button>
+      <button class="clan-tab" id="ct1" onclick="showClanTab(1)">⚔️ Créer</button>
+      <button class="clan-tab" id="ct2" onclick="showClanTab(2)">🔍 Rejoindre</button>
+      <button class="clan-tab" id="ct3" onclick="showClanTab(3)">💬 Chat</button>
+    </div>
+    <div class="clan-panel on" id="cp0"><div id="myClanPanel"></div></div>
+    <div class="clan-panel" id="cp1">
+      <div class="clan-form" style="max-width:26rem;width:100%;">
+        <h3>⚔️ Créer un Clan</h3>
+        <label>Nom (max 20 car.)</label>
+        <input type="text" id="clanNameInp" class="clan-inp" placeholder="Les Cookies Fous" maxlength="20">
+        <label>Tag unique (2-5 lettres)</label>
+        <input type="text" id="clanTagInp" class="clan-inp" placeholder="LCF" maxlength="5" oninput="this.value=this.value.toUpperCase()">
+        <label>Description (optionnel)</label>
+        <input type="text" id="clanDescInp" class="clan-inp" placeholder="Notre devise..." maxlength="60">
+        <label>Emoji</label>
+        <div class="emoji-picker" id="emojiPicker"></div>
+        <button class="btn purple full" onclick="createClan()">⚔️ Créer le clan</button>
+      </div>
+    </div>
+    <div class="clan-panel" id="cp2">
+      <div class="clan-form" style="max-width:26rem;width:100%;">
+        <h3>🔍 Rejoindre un Clan</h3>
+        <div class="search-row">
+          <input type="text" id="clanSearchInp" class="clan-inp" placeholder="Nom ou #TAG...">
+          <button class="btn blue sm" onclick="searchClans()">🔍</button>
+        </div>
+        <div id="clanResults"></div>
+      </div>
+    </div>
+    <div class="clan-panel" id="cp3"><div id="clanChatWrap"></div></div>
+  </div>
+</main>
+
+<nav>
+  <button class="nb on" id="nb0" onclick="goTab(0)"><span class="ni">🍪</span>Jeu</button>
+  <button class="nb" id="nb1" onclick="goTab(1)"><span class="ni">🏪</span>Boutique</button>
+  <button class="nb" id="nb2" onclick="goTab(2)"><span class="ni">📖</span>Index</button>
+  <button class="nb" id="nb3" onclick="goTab(3)"><span class="ni">🏆</span>Succès</button>
+  <button class="nb" id="nb4" onclick="goTab(4)"><span class="ni">🌍</span>Social</button>
+  <button class="nb" id="nb5" onclick="goTab(5)"><span class="ni">🏰</span>Clan</button>
+</nav>
+
+<script>
+'use strict';
+// ════════════════════════════════════
+// DONNÉES
+// ════════════════════════════════════
+const FOODS=[
+  {e:"🍪",p:"cookies"},{e:"🍩",p:"donuts"},{e:"🍫",p:"chocolats"},{e:"🍬",p:"bonbons"},
+  {e:"🍭",p:"sucettes"},{e:"🧁",p:"cupcakes"},{e:"🎂",p:"gateaux"},{e:"🍰",p:"parts"},
+  {e:"🍮",p:"flans"},{e:"🍯",p:"miels"},{e:"🍔",p:"burgers"},{e:"🍟",p:"frites"},
+  {e:"🌭",p:"hot-dogs"},{e:"🍕",p:"pizzas"},{e:"🌮",p:"tacos"},{e:"🌯",p:"wraps"},
+  {e:"🥙",p:"kebabs"},{e:"🥪",p:"sandwichs"},{e:"🥨",p:"bretzels"},{e:"🧆",p:"falafels"},
+  {e:"🍣",p:"sushis"},{e:"🍱",p:"bentos"},{e:"🍜",p:"ramens"},{e:"🍛",p:"currys"},
+  {e:"🍚",p:"riz"},{e:"🥟",p:"dumplings"},{e:"🍤",p:"tempuras"},{e:"🥡",p:"noodles"},
+  {e:"🍙",p:"onigiris"},{e:"🧋",p:"bubble teas"},{e:"🍎",p:"pommes"},{e:"🍊",p:"oranges"},
+  {e:"🍋",p:"citrons"},{e:"🍇",p:"raisins"},{e:"🍓",p:"fraises"},{e:"🍑",p:"peches"},
+  {e:"🍍",p:"ananas"},{e:"🥝",p:"kiwis"},{e:"🍒",p:"cerises"},{e:"🥭",p:"mangues"},
+  {e:"🥑",p:"avocats"},{e:"🌽",p:"mais"},{e:"🍆",p:"aubergines"},{e:"🥦",p:"brocolis"},
+  {e:"🧅",p:"oignons"},{e:"🧄",p:"ails"},{e:"🍄",p:"champignons"},{e:"🌶",p:"piments"},
+  {e:"🥕",p:"carottes"},{e:"🥬",p:"salades"},{e:"🍝",p:"spaghettis"},{e:"🥘",p:"paellas"},
+  {e:"🍲",p:"pot-au-feu"},{e:"🥗",p:"salades comp"},{e:"🧇",p:"gaufres"},{e:"🥞",p:"pancakes"},
+  {e:"🍿",p:"pop-corns"},{e:"🥧",p:"tartes"},{e:"🍦",p:"glaces"},{e:"🧀",p:"fromages"},
+  {e:"🥚",p:"oeufs"},{e:"🍳",p:"oeufs plats"},{e:"🥓",p:"bacons"},{e:"🍗",p:"poulets"},
+  {e:"🥩",p:"steaks"},{e:"🦞",p:"homards"},{e:"🦑",p:"calamars"},{e:"🦪",p:"huitres"},
+  {e:"🫘",p:"haricots"},{e:"🌰",p:"chataignes"},{e:"🥜",p:"cacahuetes"},{e:"🥣",p:"granolas"},
+  {e:"🌟",p:"etoiles"},{e:"🔮",p:"spheres"},{e:"💎",p:"cristaux"},{e:"🌈",p:"arcs"},
+  {e:"☄️",p:"cometes"},{e:"🌙",p:"lunes"},{e:"🪐",p:"planetes"},{e:"⚡",p:"foudres"},
+  {e:"🌊",p:"vagues"},{e:"🔥",p:"flammes"},{e:"🏆",p:"trophees"},{e:"👑",p:"couronnes"},
+  {e:"💫",p:"essences"},{e:"🌺",p:"fleurs"},{e:"🦄",p:"cornes"},{e:"🐉",p:"ecailles"},
+  {e:"🌌",p:"nebuleuses"},{e:"✨",p:"poussieres"},{e:"🛸",p:"vaisseaux"},{e:"🌠",p:"etoiles cosmiques"},
+  {e:"🎆",p:"feux artifice"},{e:"🧈",p:"beurres fondus"},{e:"🧂",p:"sels roses"},{e:"🥢",p:"noodles sautees"}
+];
+
+const UPGRADES=[
+  {id:"cursor",n:"Curseur",ic:"👆",base:15,cps:.05,pc:.05},
+  {id:"mamie",n:"Mamie",ic:"👵",base:100,cps:.2,pc:0},
+  {id:"ferme",n:"Ferme",ic:"🌾",base:1100,cps:1.5,pc:0},
+  {id:"usine",n:"Usine",ic:"🏭",base:12000,cps:4,pc:0},
+  {id:"mine",n:"Mine",ic:"⛏️",base:130000,cps:15,pc:0},
+  {id:"banque",n:"Banque",ic:"🏦",base:1.4e6,cps:40,pc:0},
+  {id:"temple",n:"Temple",ic:"🛕",base:2e7,cps:150,pc:0},
+  {id:"mage",n:"Mage",ic:"🧙",base:3.3e8,cps:2000,pc:0},
+  {id:"labo",n:"Laboratoire",ic:"🔬",base:5e9,cps:8000,pc:0},
+  {id:"portail",n:"Portail",ic:"🌀",base:7.5e10,cps:30000,pc:0},
+  {id:"alchimiste",n:"Alchimiste",ic:"⚗️",base:1e12,cps:100000,pc:0},
+  {id:"vaisseau",n:"Vaisseau",ic:"🚀",base:1.5e13,cps:400000,pc:0},
+  {id:"planete",n:"Planete",ic:"🪐",base:2e14,cps:2e6,pc:0},
+  {id:"etoile",n:"Etoile",ic:"⭐",base:3e15,cps:8e6,pc:0},
+  {id:"trou_noir",n:"Trou Noir",ic:"🌑",base:5e16,cps:4e7,pc:0},
+  {id:"dimension",n:"Dimension",ic:"🔮",base:8e17,cps:2e8,pc:0},
+  {id:"dieu",n:"Divinite",ic:"👁️",base:1.5e19,cps:1e9,pc:0}
+];
+
+const PREM=[
+  {id:"clic2",cat:"🖱️ Boosts de clic",ic:"✊",n:"Poing de Fer",desc:"Chaque clic vaut +5 de plus",eff:"+5/clic",cost:5000,type:"pc",val:5,dur:60},
+  {id:"clic3",cat:null,ic:"🔥",n:"Clic Enflammé",desc:"+20/clic pendant 2 min",eff:"+20/clic",cost:50000,type:"pc",val:20,dur:120},
+  {id:"clic4",cat:null,ic:"⚡",n:"Clic Éclair",desc:"+100/clic pendant 3 min",eff:"+100/clic",cost:1e6,type:"pc",val:100,dur:180},
+  {id:"clic5",cat:null,ic:"💥",n:"Hyperclic",desc:"+1000/clic pendant 5 min",eff:"+1 000/clic",cost:5e7,type:"pc",val:1000,dur:300},
+  {id:"clic6",cat:null,ic:"🌩️",n:"Clic Divin",desc:"+10000/clic pendant 10 min",eff:"+10 000/clic",cost:2e9,type:"pc",val:10000,dur:600},
+  {id:"mult2",cat:"✨ Multiplicateurs",ic:"🌀",n:"Vortex ×2",desc:"Double toute la production",eff:"×2 production",cost:1e6,type:"mult",val:2,dur:60},
+  {id:"mult3",cat:null,ic:"💫",n:"Nebula ×3",desc:"Triple toute la production",eff:"×3 production",cost:2e8,type:"mult",val:3,dur:120},
+  {id:"mult4",cat:null,ic:"🌌",n:"Cosmos ×5",desc:"×5 toute la production",eff:"×5 production",cost:5e10,type:"mult",val:5,dur:180},
+  {id:"mult5",cat:null,ic:"👁️",n:"Omnivision ×10",desc:"×10 toute la production",eff:"×10 production",cost:1e13,type:"mult",val:10,dur:300},
+  {id:"auto1",cat:"🤖 Auto-cliqueurs",ic:"🦾",n:"Bras Mécanique",desc:"Clique 1×/s automatiquement",eff:"+1 clic/s",cost:25000,type:"autoclk",val:1,dur:120},
+  {id:"auto2",cat:null,ic:"🤖",n:"Robot Cliqueur",desc:"Clique 5×/s automatiquement",eff:"+5 clics/s",cost:2e6,type:"autoclk",val:5,dur:180},
+  {id:"auto3",cat:null,ic:"⚙️",n:"Usine de Clics",desc:"Clique 20×/s automatiquement",eff:"+20 clics/s",cost:1e8,type:"autoclk",val:20,dur:300},
+  {id:"offl1",cat:"🌙 Spéciaux",ic:"😴",n:"Sommeil Productif",desc:"Gains hors-ligne ×2 (1h)",eff:"Hors-ligne ×2",cost:5e5,type:"offline",val:2,dur:3600},
+  {id:"offl2",cat:null,ic:"💤",n:"Reve Infini",desc:"Gains hors-ligne ×5 (1h)",eff:"Hors-ligne ×5",cost:5e8,type:"offline",val:5,dur:3600},
+  {id:"golden1",cat:null,ic:"🍀",n:"Trèfle d Or",desc:"Bonus renaissance ×1.5 (10 min)",eff:"Renaissance ×1.5",cost:1e7,type:"rbbonus",val:1.5,dur:600},
+  {id:"golden2",cat:null,ic:"🏅",n:"Médaille Cosmique",desc:"Bonus renaissance ×2 (10 min)",eff:"Renaissance ×2",cost:1e10,type:"rbbonus",val:2,dur:600},
+];
+
+const ACHS=[
+  {n:"Premier clic",d:"1 clic",ok:g=>g.tc>=1},
+  {n:"Double jeu",d:"100 clics",ok:g=>g.tc>=100},
+  {n:"Cliquomane",d:"1 000 clics",ok:g=>g.tc>=1000},
+  {n:"Foudre",d:"10 000 clics",ok:g=>g.tc>=10000},
+  {n:"Tempete",d:"100 000 clics",ok:g=>g.tc>=100000},
+  {n:"Assassin de cookie",d:"1 million de clics",ok:g=>g.tc>=1e6},
+  {n:"Pousse",d:"100 total",ok:g=>g.at>=100},
+  {n:"Friandise",d:"1 000 total",ok:g=>g.at>=1000},
+  {n:"Anniversaire",d:"10 000 total",ok:g=>g.at>=10000},
+  {n:"Fortune",d:"1 million total",ok:g=>g.at>=1e6},
+  {n:"Roi du clique",d:"1 milliard total",ok:g=>g.at>=1e9},
+  {n:"Univers sucre",d:"1 trillion total",ok:g=>g.at>=1e12},
+  {n:"Au-dela du possible",d:"1 quadrillion total",ok:g=>g.at>=1e15},
+  {n:"Premier achat",d:"1 amelioration",ok:g=>g.tb>=1},
+  {n:"Commercant",d:"10 ameliorations",ok:g=>g.tb>=10},
+  {n:"Grand magasin",d:"50 ameliorations",ok:g=>g.tb>=50},
+  {n:"Empire",d:"200 ameliorations",ok:g=>g.tb>=200},
+  {n:"All-in",d:"100 du meme batiment",ok:g=>Object.values(g.up).some(v=>v>=100)},
+  {n:"Diversifie",d:"1 de chaque batiment",ok:g=>UPGRADES.every(u=>(g.up[u.id]||0)>=1)},
+  {n:"Mage apprenti",d:"Acheter 1 Mage",ok:g=>(g.up.mage||0)>=1},
+  {n:"Maitre du vide",d:"Acheter 1 Trou Noir",ok:g=>(g.up.trou_noir||0)>=1},
+  {n:"Dieu batisseur",d:"Acheter 1 Divinite",ok:g=>(g.up.dieu||0)>=1},
+  {n:"Petite douceur",d:"1/s",ok:g=>g.cps>=1},
+  {n:"Producteur",d:"100/s",ok:g=>g.cps>=100},
+  {n:"Machine",d:"10 000/s",ok:g=>g.cps>=10000},
+  {n:"Star culinaire",d:"1 million/s",ok:g=>g.cps>=1e6},
+  {n:"Usine cosmique",d:"1 milliard/s",ok:g=>g.cps>=1e9},
+  {n:"Premiere vie",d:"1 renaissance",ok:g=>g.rb>=1},
+  {n:"Deux vies",d:"2 renaissances",ok:g=>g.rb>=2},
+  {n:"Cycle eternel",d:"3 renaissances",ok:g=>g.rb>=3},
+  {n:"Vortex",d:"5 renaissances",ok:g=>g.rb>=5},
+  {n:"Oracle",d:"6 renaissances",ok:g=>g.rb>=6},
+  {n:"Dieu du clic",d:"50 renaissances",ok:g=>g.rb>=50},
+  {n:"Premier boost",d:"Activer 1 bonus special",ok:g=>Object.keys(g.pt||{}).length>=1},
+  {n:"Accroc aux bonus",d:"Activer 3 bonus differents",ok:g=>Object.keys(g.pt||{}).length>=3},
+  {n:"Robot cliqueur",d:"Acheter un auto-cliqueur",ok:g=>!!(g.pt&&(g.pt.auto1||g.pt.auto2||g.pt.auto3))},
+  {n:"Vortex actif",d:"Activer Vortex ×2",ok:g=>!!(g.pt&&g.pt.mult2)},
+  {n:"Chance maximale",d:"Activer le Trefle d Or",ok:g=>!!(g.pt&&g.pt.golden1)},
+  {n:"Collectionneur",d:"Activer 5 bonus differents",ok:g=>Object.keys(g.pt||{}).length>=5},
+  {n:"Elite cosmique",d:"Activer la Medaille Cosmique",ok:g=>!!(g.pt&&g.pt.golden2)},
+  {n:"Vision divine",d:"Activer Omnivision ×10",ok:g=>!!(g.pt&&g.pt.mult5)},
+  {n:"Legendaire",d:"Obtenir 25 succes",ok:g=>g.ach.filter(Boolean).length>=25},
+  {n:"Maitre absolu",d:"Obtenir 40 succes",ok:g=>g.ach.filter(Boolean).length>=40},
+];
+
+const CLAN_EMOJIS=["⚔️","🛡️","🔥","❄️","⚡","🌊","🌪️","💀","👑","🌟","🐉","🦁","🐺","🦅","🍄","🌈","🌙","☄️","💎","🏆","🎯","🧙","🤖","🎭","🐸"];
+const RB_NAMES=["Mortel","Eveille","Illumine","Ascendant","Divin","Cosmique","Eternel","Transcendant","Omniscient","Legendaire","Mythos","Primordial","Celeste","Astral","Galactique","Quantique","Fractale","Mythique","Arcanique","Phoenix","Dragon","Nova I","Nova II","Supernova","Hypernova","Sigma","Alpha","Omega","Singulier","Multivers","Omnipotent","Createur","Cosmos","Lumiere","UN"];
+const RB_REQ=[1e6,5e6,2e7,8e7,3e8,1e9,4e9,1.5e10,6e10,2e11,8e11,3e12,1e13,4e13,1.5e14,6e14,2e15,8e15,3e16,1e17,4e17,1.5e18,6e18,2e19,8e19,3e20,1e21,4e21,1.5e22,6e22,2e23,8e23,3e24,1e25,4e25];
+const RB_DATA=RB_REQ.map((r,i)=>({name:RB_NAMES[i]||"Rang "+(i+1),req:r,mult:Math.max(1.5,+(1.5+i*0.25).toFixed(2))}));
+
+const MILESTONES=[
+  {n:50,e:"🔥",t:"T es chaud !",s:"Les doigts commencent a chauffer...",fx:"wobble",ms:1200,par:true,conf:false},
+  {n:100,e:"💥",t:"CENTURION !",s:"100 clics ! Les legions te saluent !",fx:"spin360",ms:1500,par:true,conf:false},
+  {n:250,e:"⚡",t:"ECLAIR !",s:"250 clics ! Force de la nature !",fx:"bounce3",ms:1800,par:true,conf:false},
+  {n:500,e:"🚀",t:"DECOLLAGE !",s:"500 clics ! On quitte l atmosphere !",fx:"shk",ms:2000,par:true,conf:true},
+  {n:1000,e:"👑",t:"ROI DU CLIC",s:"1 000 clics ! Rien ne t arrete !",fx:"rainbow",ms:2500,par:true,conf:true},
+  {n:2500,e:"🌈",t:"LEGENDE VIVANTE",s:"2 500 clics !",fx:"rainbow",ms:3000,par:true,conf:true},
+  {n:5000,e:"🌌",t:"TRANSCENDANCE",s:"5 000 clics ! Tu n es plus humain...",fx:"nova",ms:3500,par:true,conf:true},
+  {n:10000,e:"🤯",t:"AU-DELA DU POSSIBLE",s:"10 000 clics !",fx:"nova",ms:4000,par:true,conf:true},
+];
+
+const NTFY_BASE="https://ntfy.sh";
+const NTFY_CHAT="turclique-chat-x9k2m7";
+const NTFY_GIFTS="turclique-gifts-x9k2m7";
+const NTFY_RB_GIFTS="turclique-rbgifts-x9k2m7";
+const NTFY_SCORES="turclique-scores-v3-x9k2m7";
+const NTFY_CLANS="turclique-clans-v3-x9k2m7";
+
+const SAVE_KEY="tc_v3";
+const BANNED_KEY="tc_banned_v1";
+const MY_CLAN_KEY="tc_myclan_v1";
+
+// ════════════════════════════════════
+// STATE
+// ════════════════════════════════════
+let G={
+  pname:"Joueur",score:0,at:0,tc:0,tb:0,rb:0,mult:1,cps:0,
+  up:{},ach:[],pt:{},bonusPC:0,autoClk:0,offlineMult:1,rbBonus:1
+};
+UPGRADES.forEach(u=>G.up[u.id]=0);
+G.ach=new Array(ACHS.length).fill(false);
+
+let curTab=0;
+let chatInited=false;
+let chatSSE=null;
+let clanChatInited=false;
+let clanChatSSE=null;
+let lbSSE=null;
+let selectedEmoji="⚔️";
+let lastShopHash="";   // FIX #1 : hash plutôt que floor pour détecter les changements de boutique
+
+let onlinePlayers={};
+let lbFetched=false;
+let onlineClans={};
+let clansFetched=false;
+
+// ════════════════════════════════════
+// CANVAS ÉTOILES
+// ════════════════════════════════════
+(()=>{
+  const c=document.getElementById("bgc");
+  const ctx=c.getContext("2d");
+  let stars=[];
+  function resize(){
+    c.width=innerWidth;c.height=innerHeight;stars=[];
+    for(let i=0;i<100;i++)stars.push({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.4+.3,o:Math.random(),t:Math.random()*Math.PI*2,d:Math.random()*3+2});
+  }
+  window.addEventListener("resize",resize);resize();
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    stars.forEach(s=>{s.t+=.018;const a=.25+.7*(Math.sin(s.t/s.d)+1)/2;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(255,255,255,${a*s.o})`;ctx.fill();});
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════
+function food(){return FOODS[Math.min(G.rb,FOODS.length-1)];}
+function rbName(){return RB_NAMES[Math.min(G.rb,RB_NAMES.length-1)]||"Rang "+G.rb;}
+
+function fmt(n){
+  n=Number(n)||0;
+  if(n<1e3)return Math.floor(n).toLocaleString("fr");
+  if(n<1e6)return(n/1e3).toFixed(1)+"k";
+  if(n<1e9)return(n/1e6).toFixed(2)+"M";
+  if(n<1e12)return(n/1e9).toFixed(2)+"Md";
+  if(n<1e15)return(n/1e12).toFixed(2)+"T";
+  if(n<1e18)return(n/1e15).toFixed(2)+"Q";
+  return(n/1e18).toFixed(2)+"Qi";
+}
+
+function fmtDur(s){
+  if(s<=0)return"expiré";
+  if(s<60)return s+"s";
+  if(s<3600)return Math.floor(s/60)+"m "+(s%60)+"s";
+  return Math.floor(s/3600)+"h "+Math.floor((s%3600)/60)+"m";
+}
+
+function fmtTime(ts){
+  const d=new Date(ts);
+  return d.getHours().toString().padStart(2,"0")+":"+d.getMinutes().toString().padStart(2,"0");
+}
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+function getCps(){let c=0;UPGRADES.forEach(u=>c+=u.cps*(G.up[u.id]||0));return c*G.mult;}
+function getPerClick(){let v=1;UPGRADES.forEach(u=>{if(u.pc)v+=u.pc*(G.up[u.id]||0);});return(v+(G.bonusPC||0))*G.mult;}
+function uCost(id){const u=UPGRADES.find(x=>x.id===id);return Math.floor(u.base*Math.pow(1.15,(G.up[id]||0)));}
+function nextRb(){return G.rb<RB_DATA.length?RB_DATA[G.rb]:null;}
+
+function getBonusRem(id){
+  if(!G.pt||!G.pt[id])return null;
+  const r=Math.round((G.pt[id]-Date.now())/1000);
+  return r>0?r:null;
+}
+
+// FIX #4 : mult de base = 1 quand rb=0, appliqué correctement dès rb≥1
+function recomputeBonuses(){
+  G.bonusPC=0;G.autoClk=0;G.offlineMult=1;G.rbBonus=1;
+  // rb=0 → pas de multiplicateur de renaissance (mult=1), rb≥1 → on prend RB_DATA[rb-1]
+  const rbIdx=Math.max(0,Math.min(G.rb-1,RB_DATA.length-1));
+  const baseMult=G.rb>0?RB_DATA[rbIdx].mult:1;
+  let multBonus=1;
+  if(!G.pt)G.pt={};
+  PREM.forEach(item=>{
+    if(getBonusRem(item.id)===null)return;
+    if(item.type==="pc")G.bonusPC+=item.val;
+    if(item.type==="mult")multBonus*=item.val;
+    if(item.type==="autoclk")G.autoClk+=item.val;
+    if(item.type==="offline")G.offlineMult*=item.val;
+    if(item.type==="rbbonus")G.rbBonus*=item.val;
+  });
+  G.mult=+(baseMult*multBonus).toFixed(2);
+}
+
+// ════════════════════════════════════
+// CONFIRM POPUP
+// ════════════════════════════════════
+function showConfirm(em,tt,sub,btnTxt,onYes){
+  document.getElementById("conf-em").textContent=em;
+  document.getElementById("conf-tt").textContent=tt;
+  document.getElementById("conf-sub").textContent=sub;
+  const yBtn=document.getElementById("conf-yes");
+  yBtn.textContent=btnTxt;
+  yBtn.onclick=()=>{closeConfirm();onYes();};
+  document.getElementById("confirmOvl").classList.add("on");
+}
+function closeConfirm(){document.getElementById("confirmOvl").classList.remove("on");}
+
+// ════════════════════════════════════
+// RENDER
+// ════════════════════════════════════
+function renderFast(){
+  const f=food();
+  G.cps=getCps();
+  document.getElementById("scoreDisp").textContent=fmt(G.score);
+  document.getElementById("unitDisp").textContent=f.p;
+  document.getElementById("pcDisp").textContent="+"+fmt(getPerClick());
+  document.getElementById("cpsDisp").textContent=fmt(G.cps);
+  document.getElementById("totalDisp").textContent=fmt(G.at);
+  document.getElementById("rbDisp").textContent="niv."+G.rb;
+  document.getElementById("cookieEm").textContent=f.e;
+  document.getElementById("myScore").textContent=fmt(G.at);
+  const premBalEl=document.getElementById("premBal");
+  if(premBalEl)premBalEl.textContent=fmt(G.score);
+
+  const nr=nextRb();
+  if(nr){
+    const pct=Math.min(100,Math.floor(G.at/nr.req*100));
+    document.getElementById("rbTitle").textContent="Renaissance (niv."+G.rb+" → "+(G.rb+1)+")";
+    document.getElementById("rbCost").textContent="Coût : "+fmt(nr.req)+" "+f.p+" totaux";
+    document.getElementById("rbMult").textContent="×"+nr.mult+" production";
+    document.getElementById("pbFill").style.width=pct+"%";
+    document.getElementById("pbPct").textContent=pct+"%";
+    const btn=document.getElementById("rbBtn");
+    btn.className=G.at>=nr.req?"rb-btn ready":"rb-btn locked";
+  } else {
+    document.getElementById("rbTitle").textContent="Rang maximum !";
+    document.getElementById("pbFill").style.width="100%";
+    document.getElementById("pbPct").textContent="100%";
+    document.getElementById("rbBtn").className="rb-btn locked";
+  }
+}
+
+function renderSlow(){buildShop();buildFoodGrid();buildAchList();}
+
+function buildShop(){
+  const el=document.getElementById("sp0");if(!el)return;
+  el.innerHTML="";
+  UPGRADES.forEach(u=>{
+    const cost=uCost(u.id),can=G.score>=cost;
+    const b=document.createElement("button");
+    b.className="upg-btn"+(can?" can":"");b.disabled=!can;
+    b.innerHTML=`<span class="upg-ic">${u.ic}</span><div style="flex:1"><div class="upg-name">${u.n} <span class="upg-count">[${G.up[u.id]||0}]</span></div><div class="upg-price">💰 ${fmt(cost)}</div><div class="upg-desc">${u.cps?"+"+(u.cps*G.mult).toFixed(1)+"/s":""}${u.pc?" +"+(u.pc*G.mult).toFixed(2)+"/clic":""}</div></div>`;
+    b.onclick=()=>buy(u.id);
+    el.appendChild(b);
+  });
+}
+
+function buildPremShop(){
+  const el=document.getElementById("premItems");if(!el)return;
+  el.innerHTML="";
+  const premBalEl=document.getElementById("premBal");
+  if(premBalEl)premBalEl.textContent=fmt(G.score);
+  let lastCat=null;
+  PREM.forEach(item=>{
+    if(item.cat&&item.cat!==lastCat){
+      lastCat=item.cat;
+      const t=document.createElement("div");t.className="prem-stitle";t.textContent=item.cat;
+      el.appendChild(t);
+    }
+    const rem=getBonusRem(item.id);
+    const active=rem!==null;
+    const can=G.score>=item.cost;
+    const pct=active?Math.round(rem/item.dur*100):0;
+    const div=document.createElement("div");
+    div.className="prem-item"+(active?" active":"");
+    if(!can&&!active)div.setAttribute("disabled","");
+    div.innerHTML=
+      `<div class="prem-ic">${item.ic}</div>`+
+      `<div class="prem-body">`+
+        `<div class="prem-name">${item.n}</div>`+
+        `<div class="prem-desc">${item.desc}</div>`+
+        `<div class="prem-effect">${item.eff} — ${fmtDur(item.dur)}</div>`+
+        (active?`<div class="prem-tbar-bg"><div class="prem-tbar-fill" style="width:${pct}%"></div></div><div class="prem-timer-txt prem-t-${item.id}">⏱️ ${fmtDur(rem)} restant</div>`:"")+
+      `</div>`+
+      `<div class="prem-price-col">`+
+        (active
+          ?`<span class="prem-active-lbl">✅ Actif</span><div class="prem-extend-lbl" data-prem="${item.id}">🔄 Prolonger 💰${fmt(item.cost)}</div>`
+          :`<span class="prem-price-val">💰${fmt(item.cost)}</span><span class="prem-price-sub">${fmtDur(item.dur)}</span>`
+        )+
+      `</div>`;
+    if(!active)div.onclick=()=>buyPrem(item.id);
+    el.appendChild(div);
+  });
+  el.querySelectorAll(".prem-extend-lbl").forEach(btn=>{
+    btn.onclick=(e)=>{e.stopPropagation();buyPrem(btn.dataset.prem);};
+  });
+}
+
+function buildFoodGrid(){
+  const el=document.getElementById("foodGrid");if(!el)return;
+  el.innerHTML="";
+  document.getElementById("foodCount").textContent=Math.min(G.rb+1,100);
+  FOODS.forEach((f,i)=>{
+    const cur=i===Math.min(G.rb,FOODS.length-1);
+    const done=i<G.rb; // FIX #5 : i < rb (pas <=) pour éviter que l'aliment courant soit aussi marqué "done"
+    const d=document.createElement("div");
+    d.className="fc"+(cur?" cur":done?" dn":" lk");
+    d.innerHTML=`<span class="fc-num">#${i+1}</span>${f.e}<span class="fc-name">${f.p}</span>`;
+    el.appendChild(d);
+  });
+}
+
+function buildAchList(){
+  const el=document.getElementById("achList");if(!el)return;
+  el.innerHTML="";
+  // FIX #2 : ne pas recalculer cps ici, utiliser G.cps déjà à jour
+  const done=G.ach.filter(Boolean).length;
+  document.getElementById("achCount").textContent=done;
+  document.getElementById("achTotal").textContent=ACHS.length;
+  ACHS.forEach((a,i)=>{
+    const on=G.ach[i];
+    const d=document.createElement("div");d.className="ach-item"+(on?" on":"");
+    d.innerHTML=
+      `<div class="ach-icon">${on?"✓":"?"}</div>`+
+      `<div class="ach-txt"><div class="ach-name">${on?esc(a.n):"???"}</div><div class="ach-cond">${on?a.d:"Succès verrouillé"}</div></div>`+
+      (on?`<div class="ach-badge">Obtenu</div>`:"");
+    el.appendChild(d);
+  });
+}
+
+// ════════════════════════════════════
+// GAME LOGIC
+// ════════════════════════════════════
+function buy(id){
+  const cost=uCost(id);if(G.score<cost)return;
+  G.score-=cost;G.up[id]=(G.up[id]||0)+1;G.tb++;
+  checkAch();renderFast();buildShop();
+}
+
+function buyPrem(id){
+  const item=PREM.find(x=>x.id===id);if(!item||G.score<item.cost)return;
+  if(!G.pt)G.pt={};
+  G.score-=item.cost;
+  const now=Date.now();
+  G.pt[id]=Math.max(G.pt[id]||now,now)+item.dur*1000;
+  recomputeBonuses();
+  toast("💎",item.n+" activé !",item.eff+" pendant "+fmtDur(item.dur));
+  saveGame(true);renderFast();buildPremShop();
+}
+
+function doClick(cx,cy){
+  const v=getPerClick();G.score+=v;G.at+=v;G.tc++;
+  const el=document.createElement("div");el.className="float-txt";
+  el.textContent="+"+fmt(v);el.style.cssText=`left:${cx}px;top:${cy}px;`;
+  document.body.appendChild(el);setTimeout(()=>el.remove(),950);
+  checkMilestone(G.tc);checkAch();renderFast();
+}
+
+function doRebirth(){
+  const nr=nextRb();if(!nr||G.at<nr.req)return;
+  G.rb++;
+  G.score=0;
+  UPGRADES.forEach(u=>G.up[u.id]=0);
+  G.tb=0;
+  recomputeBonuses(); // FIX #4 : appelé après G.rb++ donc prend le bon niveau
+  const f=food();
+  document.getElementById("rb-em").textContent=f.e;
+  document.getElementById("rb-h").textContent="RENAISSANCE ! ("+G.rb+")";
+  document.getElementById("rb-p").textContent="Tu es "+rbName()+" — Boost ×"+G.mult+" !";
+  const ov=document.getElementById("rbovl");ov.classList.add("on");
+  setTimeout(()=>ov.classList.remove("on"),3000);
+  checkAch();saveGame(true);renderFast();renderSlow();
+  if(G.pname&&G.pname!=="Joueur")broadcastScore();
+}
+
+// ════════════════════════════════════
+// TIMERS
+// ════════════════════════════════════
+let lt=Date.now();
+setInterval(()=>{
+  const now=Date.now(),dt=(now-lt)/1000;lt=now;
+  G.cps=getCps();G.score+=G.cps*dt;G.at+=G.cps*dt;
+  renderFast();
+  // FIX #1 : hash basé sur quels bâtiments sont achetables, plus stable que floor(score/100)
+  const newHash=UPGRADES.map(u=>(G.score>=uCost(u.id)?1:0)).join("");
+  if(newHash!==lastShopHash){lastShopHash=newHash;buildShop();}
+  checkAch();
+},100);
+
+setInterval(()=>{
+  if(!G.autoClk)return;
+  const v=getPerClick()*G.autoClk;
+  G.score+=v;G.at+=v;G.tc+=G.autoClk;
+  checkAch();renderFast();
+},1000);
+
+setInterval(()=>saveGame(true),30000);
+
+setInterval(()=>{
+  if(!G.pt)return;
+  let changed=false;
+  PREM.forEach(item=>{
+    if(!G.pt[item.id])return;
+    const rem=Math.round((G.pt[item.id]-Date.now())/1000);
+    if(rem<=0){
+      delete G.pt[item.id];
+      toast("⌛",item.n+" expiré !","Le bonus "+item.eff+" est terminé.");
+      changed=true;
+    }
+  });
+  if(changed){recomputeBonuses();renderFast();}
+  if(curTab===1){
+    PREM.forEach(item=>{
+      const rem=getBonusRem(item.id);
+      document.querySelectorAll(".prem-t-"+item.id).forEach(el=>{
+        if(rem!==null)el.textContent="⏱️ "+fmtDur(rem)+" restant";
+      });
+    });
+    const premBalEl=document.getElementById("premBal");
+    if(premBalEl)premBalEl.textContent=fmt(G.score);
+  }
+},1000);
+
+setInterval(()=>{
+  if(G.pname&&G.pname!=="Joueur")broadcastScore();
+},300000);
+
+// ════════════════════════════════════
+// CLASSEMENT EN LIGNE
+// ════════════════════════════════════
+function ingestScoreMsg(raw){
+  try{
+    const msg=JSON.parse(raw);
+    if(!msg.name||typeof msg.score!=="number")return;
+    const existing=onlinePlayers[msg.name];
+    if(!existing||msg.score>existing.score){
+      onlinePlayers[msg.name]=msg;
+    }
+  }catch(_){}
+}
+
+async function fetchOnlineScores(){
+  try{
+    const resp=await fetch(NTFY_BASE+"/"+NTFY_SCORES+"/json?since=12h&poll=1",{
+      headers:{Accept:"application/x-ndjson,application/json"}
+    });
+    const text=await resp.text();
+    text.trim().split("\n").filter(Boolean).forEach(line=>{
+      try{
+        const ntfy=JSON.parse(line);
+        if(ntfy.message)ingestScoreMsg(ntfy.message);
+      }catch(_){}
+    });
+  }catch(_){}
+  lbFetched=true; // FIX #10 : toujours marquer fetched même en cas d'erreur
+  renderLeaderboard();
+}
+
+function listenLiveScores(){
+  if(lbSSE)return;
+  try{
+    lbSSE=new EventSource(NTFY_BASE+"/"+NTFY_SCORES+"/sse");
+    lbSSE.addEventListener("message",e=>{
+      try{
+        const ntfy=JSON.parse(e.data);
+        if(!ntfy.message)return;
+        ingestScoreMsg(ntfy.message);
+        if(curTab===4)renderLeaderboard();
+      }catch(_){}
+    });
+    lbSSE.onerror=()=>{};
+  }catch(_){}
+}
+
+async function broadcastScore(){
+  if(!G.pname||G.pname==="Joueur")return;
+  const msg={name:G.pname,score:Math.floor(G.at),rb:G.rb,food:food().e,ts:Date.now()};
+  try{
+    await fetch(NTFY_BASE+"/"+NTFY_SCORES,{
+      method:"POST",
+      body:JSON.stringify(msg),
+      headers:{"Content-Type":"text/plain"}
+    });
+    onlinePlayers[G.pname]=msg;
+  }catch(_){}
+}
+
+function renderLeaderboard(){
+  const ldb=document.getElementById("lbList");if(!ldb)return;
+
+  const merged={...onlinePlayers};
+  if(G.pname&&G.pname!=="Joueur"){
+    const myScore=Math.floor(G.at);
+    if(!merged[G.pname]||myScore>merged[G.pname].score){
+      merged[G.pname]={name:G.pname,score:myScore,rb:G.rb,food:food().e,ts:Date.now(),me:true};
+    } else {
+      merged[G.pname]={...merged[G.pname],me:true};
+    }
+  }
+
+  const entries=Object.values(merged).sort((a,b)=>b.score-a.score);
+  const onlineCount=Object.keys(onlinePlayers).length;
+
+  const bar=document.getElementById("lbOnlineBar");
+  if(bar){
+    if(!lbFetched){
+      bar.innerHTML='<div class="lb-loading">⏳ Chargement des scores en ligne...</div>';
+    } else if(onlineCount>0){
+      bar.innerHTML=`<div class="lb-online-bar"><span class="lb-online-dot"></span><span>🌍 <b>${onlineCount}</b> joueur${onlineCount>1?"s":""} en ligne (12h)</span></div>`;
+    } else {
+      bar.innerHTML=`<div class="lb-online-bar" style="border-color:rgba(167,139,250,.3);background:rgba(139,92,246,.05);"><span style="width:8px;height:8px;border-radius:50%;background:#a78bfa;flex-shrink:0;display:inline-block;"></span><span style="color:#a78bfa;">Sois le premier à soumettre ton score !</span></div>`;
+    }
+  }
+
+  if(!entries.length){
+    ldb.innerHTML='<div class="lb-loading" style="padding:20px;text-align:center;color:#a78bfa;">Aucun score pour l\'instant. Clique sur 🚀 Soumettre !</div>';
+    return;
+  }
+
+  ldb.innerHTML="";
+  const M=["🥇","🥈","🥉"];
+  entries.slice(0,30).forEach((e,i)=>{
+    const isMe=!!(e.me||(G.pname&&G.pname!=="Joueur"&&e.name===G.pname));
+    const d=document.createElement("div");
+    d.className="lb-item"+(isMe?" me":"");
+    const rank=i<3?M[i]:"#"+(i+1);
+    const rc=i===0?" g1":i===1?" g2":i===2?" g3":"";
+    const rb=e.rb>0?`<span class="lb-rb">♻️${e.rb}</span>`:"";
+    const you=isMe?` <span style="color:#facc15;font-size:.58rem">(Toi)</span>`:"";
+    const f=FOODS[Math.min(e.rb||0,FOODS.length-1)];
+    d.innerHTML=`<div class="lb-rank${rc}">${rank}</div><div class="lb-av">${f.e}</div><div class="lb-info"><div class="lb-name">${esc(e.name)}${you}${rb}</div><div class="lb-meta">Total produit</div></div><div class="lb-score">${fmt(e.score)}</div>`;
+    ldb.appendChild(d);
+  });
+}
+
+// ════════════════════════════════════
+// SUBMIT SCORE
+// ════════════════════════════════════
+function submitScore(){
+  const inp=document.getElementById("pseudoInp");
+  const name=inp.value.trim();
+  if(!name){inp.focus();inp.style.borderColor="#ef4444";setTimeout(()=>inp.style.borderColor="",1500);return;}
+  G.pname=name;saveGame(true);
+  // FIX : réinitialiser le chat si le pseudo change (pour permettre l'accès)
+  if(chatInited){resetChat();}
+  broadcastScore().then(()=>{
+    toast("🚀","Score envoyé !","Pseudo: "+name+" — "+fmt(G.at)+" enregistré !");
+    renderLeaderboard();
+  });
+}
+
+// ════════════════════════════════════
+// ACHIEVEMENTS
+// ════════════════════════════════════
+function checkAch(){
+  G.cps=getCps();
+  ACHS.forEach((a,i)=>{
+    if(!G.ach[i]&&a.ok(G)){G.ach[i]=true;toast("🏆","Succès : "+a.n,a.d);}
+  });
+}
+
+// ════════════════════════════════════
+// MILESTONES
+// ════════════════════════════════════
+let msTimer=null,fxTimer=null;
+function checkMilestone(tc){
+  const m=MILESTONES.find(x=>x.n===tc);if(!m)return;
+  const f=food();
+  document.getElementById("ms-em").textContent=m.e;
+  document.getElementById("ms-tt").textContent=m.t;
+  document.getElementById("ms-sub").textContent=m.s;
+  document.getElementById("ms-cnt").textContent=m.n.toLocaleString("fr")+" clics sur "+f.p+"!";
+  const el=document.getElementById("mstone");el.classList.add("on");
+  clearTimeout(msTimer);msTimer=setTimeout(()=>el.classList.remove("on"),3400);
+  const btn=document.getElementById("cookieBtn");btn.style.animation="none";void btn.offsetWidth;
+  clearTimeout(fxTimer);btn.style.animation=m.fx+" "+m.ms+"ms ease-in-out forwards";
+  fxTimer=setTimeout(()=>btn.style.animation="",m.ms+100);
+  if(m.par)burst();if(m.conf)confetti();
+}
+
+function burst(){
+  const b=document.getElementById("cookieBtn"),r=b.getBoundingClientRect();
+  const cx=r.left+r.width/2,cy=r.top+r.height/2,f=food();
+  const em=[f.e,"✨","💫","⭐","🌟","💥"];
+  for(let i=0;i<12;i++){
+    const p=document.createElement("div");p.className="part";
+    const a=(i/12)*2*Math.PI,dist=75+Math.random()*80,dur=600+Math.random()*500;
+    p.style.cssText=`left:${cx}px;top:${cy}px;--tx:${Math.cos(a)*dist}px;--ty:${Math.sin(a)*dist}px;--d:${dur}ms;`;
+    p.textContent=em[Math.floor(Math.random()*em.length)];
+    document.body.appendChild(p);setTimeout(()=>p.remove(),dur+50);
+  }
+}
+
+function confetti(){
+  const cols=["#ffd700","#ff6b35","#c026d3","#4ade80","#38bdf8","#f472b6"];
+  for(let i=0;i<40;i++){
+    const c=document.createElement("div");c.className="conf";
+    const dur=1200+Math.random()*1600,w=5+Math.random()*7;
+    c.style.cssText=`left:${Math.random()*100}vw;top:0;background:${cols[i%cols.length]};--d:${dur}ms;border-radius:${Math.random()>.5?"50%":"2px"};width:${w}px;height:${w}px;`;
+    document.body.appendChild(c);setTimeout(()=>c.remove(),dur+50);
+  }
+}
+
+// ════════════════════════════════════
+// TOASTS
+// ════════════════════════════════════
+let tQueue=[],tBusy=false;
+function toast(ic,tt,td){tQueue.push({ic,tt,td});if(!tBusy)nextToast();}
+function nextToast(){
+  if(!tQueue.length){tBusy=false;return;}tBusy=true;
+  const x=tQueue.shift();
+  const d=document.createElement("div");d.className="toast";
+  d.innerHTML=`<span class="t-ic">${x.ic}</span><div><div class="t-tt">${esc(x.tt)}</div><div class="t-td">${esc(x.td||"")}</div></div>`;
+  document.getElementById("toasts").appendChild(d);
+  setTimeout(()=>{d.classList.add("out");setTimeout(()=>{d.remove();tBusy=false;nextToast();},300);},2800);
+}
+
+// ════════════════════════════════════
+// SAVE / LOAD / RESET
+// ════════════════════════════════════
+function saveGame(silent){
+  localStorage.setItem(SAVE_KEY,JSON.stringify({
+    pname:G.pname,score:G.score,at:G.at,tc:G.tc,tb:G.tb,
+    rb:G.rb,mult:G.mult,up:G.up,ach:G.ach,pt:G.pt,
+    bonusPC:G.bonusPC,autoClk:G.autoClk,offlineMult:G.offlineMult,rbBonus:G.rbBonus,
+    t:Date.now()
+  }));
+  if(!silent)toast("💾","Sauvegardé !","Partie enregistrée.");
+}
+
+function loadGame(){
+  try{
+    const raw=localStorage.getItem(SAVE_KEY);if(!raw)return;
+    const s=JSON.parse(raw);
+    G.pname=s.pname||"Joueur";
+    G.score=Math.min(s.score||0,1e18);
+    G.at=Math.min(s.at||0,1e18);
+    G.tc=s.tc||0;G.tb=s.tb||0;G.rb=s.rb||0;
+    G.mult=s.mult||1;  // FIX #4 : valeur par défaut 1 au lieu de 1.5 (recomputeBonuses recalcule)
+    G.up=s.up||{};G.ach=s.ach||[];
+    G.pt=s.pt||{};     // FIX #9 : garantit que G.pt est toujours un objet
+    G.bonusPC=s.bonusPC||0;G.autoClk=s.autoClk||0;
+    G.offlineMult=s.offlineMult||1;G.rbBonus=s.rbBonus||1;
+    UPGRADES.forEach(u=>{if(G.up[u.id]==null)G.up[u.id]=0;});
+    while(G.ach.length<ACHS.length)G.ach.push(false);
+    const inp=document.getElementById("pseudoInp");
+    if(inp&&G.pname!=="Joueur")inp.value=G.pname;
+    recomputeBonuses(); // FIX #4 : recalcule le mult correctement après chargement
+    const elapsed=(Date.now()-s.t)/1000;
+    if(elapsed>10){
+      G.cps=getCps();
+      const gain=G.cps*elapsed*(G.offlineMult||1)*.5;
+      G.score+=gain;G.at+=gain;
+      if(gain>0)toast("😴","Hors-ligne !","+"+fmt(gain)+" "+food().p);
+    }
+  }catch(e){console.error("loadGame error:",e);}
+}
+
+function resetGame(){
+  showConfirm("🗑️","Tout réinitialiser ?","Score, bâtiments, succès... Tout sera perdu !","Réinitialiser",()=>{
+    localStorage.removeItem(SAVE_KEY);
+    G={pname:"Joueur",score:0,at:0,tc:0,tb:0,rb:0,mult:1,cps:0,
+       up:{},ach:new Array(ACHS.length).fill(false),pt:{},
+       bonusPC:0,autoClk:0,offlineMult:1,rbBonus:1};
+    UPGRADES.forEach(u=>G.up[u.id]=0);
+    lastShopHash="";
+    const inp=document.getElementById("pseudoInp");if(inp)inp.value="";
+    // FIX #13 : fermer proprement le chat si ouvert
+    if(chatInited)resetChat();
+    toast("🗑️","Réinitialisé !","Bonne chance pour recommencer !");
+    renderFast();renderSlow();
+  });
+}
+
+// ════════════════════════════════════
+// CHAT MONDIAL (ntfy.sh)
+// ════════════════════════════════════
+function chatAddMsg(msg,scroll=true){
+  const box=document.getElementById("chatMsgs");if(!box)return;
+  if(!msg||!msg.name||!msg.text)return;
+  if(msg.id&&document.querySelector(`[data-mid="${msg.id}"]`))return;
+  const isMe=msg.name===G.pname&&G.pname!=="Joueur";
+  const isSys=!!msg.sys;
+  const d=document.createElement("div");
+  d.className="chat-msg "+(isSys?"sys":isMe?"me":"other");
+  if(msg.id)d.dataset.mid=msg.id;
+  d.dataset.ts=msg.ts||Date.now();
+  if(isSys){
+    d.innerHTML=`<div class="chat-bubble">${esc(msg.text)}</div>`;
+  } else {
+    d.innerHTML=
+      `<div class="chat-meta"><span class="cn ${isMe?"me":""}">${esc(msg.name)}</span><span>${fmtTime(msg.ts||Date.now())}</span></div>`+
+      `<div class="chat-bubble">${esc(msg.text)}</div>`;
+  }
+  box.appendChild(d);
+  if(scroll)box.scrollTop=box.scrollHeight;
+  while(box.children.length>80)box.removeChild(box.firstChild);
+}
+
+function initChat(){
+  if(chatInited)return;
+  const box=document.getElementById("chatMsgs");box.innerHTML="";
+  const inputRow=document.getElementById("chatInputRow");
+
+  // FIX : re-vérifier le pseudo à chaque init
+  if(!G.pname||G.pname==="Joueur"){
+    box.innerHTML='<div class="no-pseudo-msg"><b>Pseudo requis 👤</b>Va dans Classement et entre ton pseudo.<button class="goto-btn" onclick="showSocialTab(0)">Choisir mon pseudo</button></div>';
+    inputRow.style.display="none";return;
+  }
+  chatInited=true;
+  inputRow.style.display="flex";
+
+  try{
+    chatSSE=new EventSource(NTFY_BASE+"/"+NTFY_CHAT+"/sse");
+    chatSSE.addEventListener("message",e=>{
+      try{
+        const ntfy=JSON.parse(e.data);if(!ntfy.message)return;
+        const msg=JSON.parse(ntfy.message);
+        if(!msg.name||!msg.text)return;
+        chatAddMsg({...msg,id:ntfy.id});
+      }catch(_){}
+    });
+    chatSSE.onopen=()=>{
+      const dot=document.getElementById("chatDot");
+      const st=document.getElementById("chatStatusTxt");
+      if(dot)dot.className="chat-dot";
+      if(st)st.textContent="En ligne 🌍";
+      chatAddMsg({sys:true,text:"💬 Chat connecté !",ts:Date.now()});
+    };
+    chatSSE.onerror=()=>{
+      const dot=document.getElementById("chatDot");
+      const st=document.getElementById("chatStatusTxt");
+      if(dot)dot.className="chat-dot off";
+      if(st)st.textContent="Reconnexion...";
+    };
+  }catch(e){
+    const dot=document.getElementById("chatDot");
+    const st=document.getElementById("chatStatusTxt");
+    if(dot)dot.className="chat-dot off";
+    if(st)st.textContent="Hors-ligne";
+  }
+}
+
+// FIX #13 : resetChat vérifie chatInited
+function resetChat(){
+  if(!chatInited&&!chatSSE)return;
+  chatInited=false;
+  if(chatSSE){try{chatSSE.close();}catch(_){}chatSSE=null;}
+  const box=document.getElementById("chatMsgs");if(box)box.innerHTML="";
+  const dot=document.getElementById("chatDot");if(dot)dot.className="chat-dot off";
+  const st=document.getElementById("chatStatusTxt");if(st)st.textContent="...";
+  const row=document.getElementById("chatInputRow");if(row)row.style.display="none";
+}
+
+async function sendChatMsg(){
+  const inp=document.getElementById("chatInp");
+  const text=inp.value.trim();if(!text)return;
+  if(text.length>120){toast("⚠️","Trop long !","Max 120 caractères.");return;}
+  if(!G.pname||G.pname==="Joueur"){toast("⚠️","Pseudo requis","Va dans Social.");return;}
+  if(isBanned(G.pname)){toast("🔨","Banni","Tu es banni du chat.");return;}
+  inp.value="";
+  const msg={name:G.pname,food:food().e,text,ts:Date.now(),rb:G.rb};
+  try{
+    await fetch(NTFY_BASE+"/"+NTFY_CHAT,{method:"POST",body:JSON.stringify(msg),headers:{"Content-Type":"text/plain"}});
+  }catch(e){chatAddMsg(msg);}
+}
+
+// ════════════════════════════════════
+// CADEAUX (ntfy.sh)
+// ════════════════════════════════════
+function listenGifts(){
+  try{
+    const sse=new EventSource(NTFY_BASE+"/"+NTFY_GIFTS+"/sse");
+    sse.addEventListener("message",e=>{
+      try{
+        const ntfy=JSON.parse(e.data);if(!ntfy.message)return;
+        const msg=JSON.parse(ntfy.message);
+        if(msg.type!=="gift")return;
+        if(!G.pname||G.pname==="Joueur")return;
+        if(msg.to!==G.pname)return;
+        if(!msg.ts||Date.now()-msg.ts>30000)return;
+        const amount=Number(msg.amount)||0;
+        if(amount<=0||amount>1e15)return;
+        G.score+=amount;G.at+=amount;
+        toast("🎁","Cadeau reçu !",fmt(amount)+" cookies de "+(msg.from||"Admin")+" !");
+        renderFast();saveGame(true);
+      }catch(_){}
+    });
+  }catch(_){}
+}
+
+function listenRbGifts(){
+  try{
+    const sse=new EventSource(NTFY_BASE+"/"+NTFY_RB_GIFTS+"/sse");
+    sse.addEventListener("message",e=>{
+      try{
+        const ntfy=JSON.parse(e.data);if(!ntfy.message)return;
+        const msg=JSON.parse(ntfy.message);
+        if(msg.type!=="rb_gift")return;
+        if(!G.pname||G.pname==="Joueur")return;
+        if(msg.to!==G.pname)return;
+        if(!msg.ts||Date.now()-msg.ts>30000)return;
+        const amount=Math.min(parseInt(msg.amount)||0,99);
+        if(amount<=0)return;
+        G.rb=Math.min(G.rb+amount,99);
+        recomputeBonuses();
+        // Afficher l'animation de renaissance
+        const f=food();
+        document.getElementById("rb-em").textContent=f.e;
+        document.getElementById("rb-h").textContent="✨ CADEAU ! +"+amount+" Renaissance"+(amount>1?"s":"")+" !";
+        document.getElementById("rb-p").textContent="Offert par "+(msg.from||"Admin")+" — Tu es maintenant "+rbName()+" (niv."+G.rb+")";
+        const ov=document.getElementById("rbovl");ov.classList.add("on");
+        setTimeout(()=>ov.classList.remove("on"),3500);
+        checkAch();renderFast();renderSlow();saveGame(true);
+        toast("✨","Renaissance reçue !","+"+amount+" de "+(msg.from||"Admin")+" ! Niveau "+G.rb);
+      }catch(_){}
+    });
+  }catch(_){}
+}
+
+// ════════════════════════════════════
+// CLANS EN LIGNE
+// ════════════════════════════════════
+function getMyClan(){try{return JSON.parse(localStorage.getItem(MY_CLAN_KEY)||"null");}catch(e){return null;}}
+function setMyClan(data){if(data)localStorage.setItem(MY_CLAN_KEY,JSON.stringify(data));else localStorage.removeItem(MY_CLAN_KEY);}
+
+function getLocalClans(){try{return JSON.parse(localStorage.getItem("tc_clans_local")||"{}");}catch(e){return {};}}
+function saveLocalClans(db){localStorage.setItem("tc_clans_local",JSON.stringify(db));}
+
+function ingestClanMsg(raw){
+  try{
+    const msg=JSON.parse(raw);
+    if(!msg.tag||!msg.name)return;
+    const tag=msg.tag.toUpperCase();
+    if(msg.type==="clan_delete"){
+      delete onlineClans[tag];return;
+    }
+    const existing=onlineClans[tag];
+    if(!existing||!msg.ts||(msg.ts>=(existing.ts||0))){
+      onlineClans[tag]={...existing,...msg,tag};
+    }
+  }catch(_){}
+}
+
+async function fetchOnlineClans(){
+  try{
+    const resp=await fetch(NTFY_BASE+"/"+NTFY_CLANS+"/json?since=24h&poll=1",{
+      headers:{Accept:"application/x-ndjson,application/json"}
+    });
+    const text=await resp.text();
+    text.trim().split("\n").filter(Boolean).forEach(line=>{
+      try{
+        const ntfy=JSON.parse(line);
+        if(ntfy.message)ingestClanMsg(ntfy.message);
+      }catch(_){}
+    });
+  }catch(_){}
+  clansFetched=true;
+}
+
+async function broadcastClan(clan,type="clan_update"){
+  const msg={
+    type,tag:clan.tag,name:clan.name,emoji:clan.emoji,desc:clan.desc||"",
+    chef:clan.chef,memberCount:clan.members?clan.members.length:1,
+    score:clan.score||0,ts:Date.now()
+  };
+  try{
+    await fetch(NTFY_BASE+"/"+NTFY_CLANS,{
+      method:"POST",
+      body:JSON.stringify(msg),
+      headers:{"Content-Type":"text/plain"}
+    });
+    onlineClans[clan.tag]={...msg};
+  }catch(_){}
+}
+
+function buildEmojiPicker(){
+  const el=document.getElementById("emojiPicker");if(!el||el.children.length)return;
+  CLAN_EMOJIS.forEach(em=>{
+    const b=document.createElement("button");b.className="ep-btn"+(em===selectedEmoji?" sel":"");
+    b.type="button";b.textContent=em;
+    b.onclick=()=>{selectedEmoji=em;document.querySelectorAll(".ep-btn").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");};
+    el.appendChild(b);
+  });
+}
+
+function createClan(){
+  if(!G.pname||G.pname==="Joueur"){toast("⚠️","Pseudo requis","Choisis un pseudo d\'abord !");return;}
+  if(getMyClan()){toast("⚠️","Déjà dans un clan","Quitte ton clan actuel d\'abord.");return;}
+  const name=document.getElementById("clanNameInp").value.trim();
+  const tag=document.getElementById("clanTagInp").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
+  const desc=document.getElementById("clanDescInp").value.trim();
+  if(!name){toast("⚠️","Nom requis","Entre un nom.");return;}
+  if(tag.length<2||tag.length>5){toast("⚠️","Tag invalide","2 à 5 lettres.");return;}
+
+  const localClans=getLocalClans();
+  if(localClans[tag]||onlineClans[tag]){toast("⚠️","Tag pris","Choisis un autre tag.");return;}
+
+  const clan={tag,name,desc,emoji:selectedEmoji,chef:G.pname,
+    members:[{name:G.pname,food:food().e,score:Math.floor(G.at),rb:G.rb,role:"chef"}],
+    score:Math.floor(G.at),created:Date.now(),ts:Date.now()};
+  localClans[tag]=clan;saveLocalClans(localClans);setMyClan({tag,role:"chef"});
+  document.getElementById("clanNameInp").value="";
+  document.getElementById("clanTagInp").value="";
+  document.getElementById("clanDescInp").value="";
+  toast(clan.emoji,"Clan créé !","Bienvenue dans "+clan.name+" ["+tag+"] !");
+  broadcastClan(clan,"clan_create");
+  renderMyClan();showClanTab(0);
+}
+
+function joinClan(tag,fromOnline=false){
+  if(!G.pname||G.pname==="Joueur"){toast("⚠️","Pseudo requis","Choisis un pseudo d\'abord !");return;}
+  if(getMyClan()){toast("⚠️","Déjà dans un clan","Quitte ton clan actuel d\'abord.");return;}
+  const localClans=getLocalClans();
+  let clan=localClans[tag]||(fromOnline&&onlineClans[tag]?{...onlineClans[tag],members:[],score:onlineClans[tag].score||0}:null);
+  if(!clan){toast("⚠️","Clan introuvable","Ce clan n\'existe plus.");return;}
+  if(!clan.members)clan.members=[];
+  if(!clan.members.find(m=>m.name===G.pname)){
+    clan.members.push({name:G.pname,food:food().e,score:Math.floor(G.at),rb:G.rb,role:"membre"});
+    clan.score=(clan.members||[]).reduce((a,m)=>a+(m.score||0),0);
+    localClans[tag]=clan;saveLocalClans(localClans);
+  }
+  setMyClan({tag,role:"membre"});
+  toast(clan.emoji||"🏰","Clan rejoint !","Bienvenue dans "+clan.name+" !");
+  broadcastClan(clan,"clan_join");
+  renderMyClan();showClanTab(0);
+}
+
+function leaveClan(){
+  const mc=getMyClan();if(!mc)return;
+  showConfirm("🚪","Quitter le clan ?","Tu pourras en rejoindre un autre après.","Quitter",()=>{
+    const localClans=getLocalClans();
+    const clan=localClans[mc.tag];
+    if(clan){
+      clan.members=clan.members.filter(m=>m.name!==G.pname);
+      if(clan.members.length===0){
+        delete localClans[mc.tag];
+        broadcastClan(clan,"clan_delete");
+      } else {
+        if(clan.chef===G.pname){clan.chef=clan.members[0].name;clan.members[0].role="chef";}
+        clan.score=clan.members.reduce((a,m)=>a+(m.score||0),0);
+        localClans[mc.tag]=clan;
+        broadcastClan(clan,"clan_leave");
+      }
+      saveLocalClans(localClans);
+    }
+    setMyClan(null);
+    if(clanChatSSE){try{clanChatSSE.close();}catch(_){}clanChatSSE=null;}
+    clanChatInited=false;
+    toast("👋","Clan quitté !");
+    renderMyClan();
+  });
+}
+
+function updateClanScore(){
+  const mc=getMyClan();if(!mc)return;
+  const localClans=getLocalClans();
+  const clan=localClans[mc.tag];if(!clan)return;
+  const me=clan.members.find(m=>m.name===G.pname);if(!me)return;
+  me.score=Math.floor(G.at);me.food=food().e;me.rb=G.rb;
+  clan.score=clan.members.reduce((a,m)=>a+(m.score||0),0);
+  localClans[mc.tag]=clan;saveLocalClans(localClans);
+}
+setInterval(updateClanScore,60000);
+
+function renderMyClan(){
+  const el=document.getElementById("myClanPanel");if(!el)return;
+  const mc=getMyClan();
+  if(!mc){
+    el.innerHTML=
+      `<div class="no-clan-msg"><b>Tu n'as pas de clan 🏰</b><p style="margin:8px 0">Crée le tien ou rejoins-en un !</p>`+
+      `<div class="no-clan-btns"><button class="btn purple sm" onclick="showClanTab(1)">⚔️ Créer</button><button class="btn blue sm" onclick="showClanTab(2)">🔍 Rejoindre</button></div></div>`;
+    return;
+  }
+  const localClans=getLocalClans();const clan=localClans[mc.tag];
+  if(!clan){setMyClan(null);renderMyClan();return;}
+  const isChef=clan.chef===G.pname;
+  const sorted=[...clan.members].sort((a,b)=>(b.score||0)-(a.score||0));
+  el.innerHTML=
+    `<div class="clan-card">`+
+      `<div class="clan-top"><div class="clan-emoji">${clan.emoji}</div><div class="clan-info"><h3>${esc(clan.name)}</h3><span class="clan-tag-badge">#${esc(clan.tag)}</span><div class="clan-role ${isChef?"chef":"membre"}">${isChef?"👑 Chef":"⚔️ Membre"}</div></div></div>`+
+      (clan.desc?`<div class="clan-desc">${esc(clan.desc)}</div>`:"")+
+      `<div class="clan-stats"><div class="clan-stat"><div class="clan-stat-val">${clan.members.length}</div><div class="clan-stat-lbl">Membres</div></div><div class="clan-stat"><div class="clan-stat-val">${fmt(clan.score)}</div><div class="clan-stat-lbl">Score total</div></div><div class="clan-stat"><div class="clan-stat-val">${Math.max(0,...clan.members.map(m=>m.rb||0))}</div><div class="clan-stat-lbl">Meilleur RB</div></div></div>`+
+      `<div class="clan-members"><h4>👥 Membres</h4>`+
+      sorted.map((m,i)=>`<div class="cm-row"><span class="cm-rank">#${i+1}</span><span class="cm-food">${m.food||"🍪"}</span><span class="cm-name">${esc(m.name)}${m.name===G.pname?' <span style="color:#facc15;font-size:.58rem">(toi)</span>':""}</span>${m.role==="chef"?'<span class="cm-chef-badge">👑</span>':""}<span class="cm-score">${fmt(m.score||0)}</span></div>`).join("")+
+      `</div><button class="btn red full" style="margin-top:10px" onclick="leaveClan()">🚪 Quitter le clan</button>`+
+    `</div>`;
+}
+
+function searchClans(){
+  const q=document.getElementById("clanSearchInp").value.trim().toLowerCase();
+  const localClans=getLocalClans();
+
+  const all={};
+  Object.values(localClans).forEach(c=>{all[c.tag]={...c,source:"local"};});
+  Object.values(onlineClans).forEach(c=>{
+    if(c.type==="clan_delete")return;
+    if(!all[c.tag])all[c.tag]={...c,source:"online",members:[]};
+  });
+
+  const filtered=Object.values(all)
+    .filter(c=>!q||c.name.toLowerCase().includes(q)||c.tag.toLowerCase().includes(q))
+    .sort((a,b)=>(b.score||0)-(a.score||0)).slice(0,15);
+
+  const res=document.getElementById("clanResults");
+  if(!filtered.length){
+    res.innerHTML=`<p style="color:#a78bfa;font-size:.75rem;text-align:center;padding:10px;">${clansFetched?"Aucun clan trouvé":"Chargement des clans..."}</p>`;
+    return;
+  }
+  res.innerHTML="";
+  filtered.forEach(c=>{
+    const div=document.createElement("div");div.className="clan-list-item";
+    const memberTxt=c.members&&c.members.length>0?c.members.length+(c.members.length>1?" membres":" membre"):(c.memberCount||"?")+" membre(s)";
+    const sourceLbl=c.source==="online"?'<div class="cli-source">🌍 En ligne</div>':'';
+    div.innerHTML=
+      `<div class="cli-emoji">${c.emoji||"🏰"}</div>`+
+      `<div class="cli-info"><div class="cli-name">${esc(c.name)}</div><span class="cli-tag">#${esc(c.tag)}</span><div class="cli-members">${memberTxt}</div>${sourceLbl}</div>`+
+      `<div class="cli-score">${fmt(c.score||0)}</div>`;
+    div.onclick=()=>joinClan(c.tag,c.source==="online");
+    res.appendChild(div);
+  });
+}
+
+// FIX clan max RB : Math.max(0,...) au lieu de Math.max(...) pour éviter -Infinity avec tableau vide
+function clanChatAdd(msg,scroll=true){
+  const box=document.getElementById("clanChatMsgs");if(!box||!msg||!msg.name||!msg.text)return;
+  const isMe=msg.name===G.pname;
+  const d=document.createElement("div");d.className="chat-msg "+(isMe?"me":"other");
+  d.innerHTML=`<div class="chat-meta"><span class="cn ${isMe?"me":""}">${esc(msg.name)}</span><span>${fmtTime(msg.ts||Date.now())}</span></div><div class="chat-bubble">${esc(msg.text)}</div>`;
+  box.appendChild(d);
+  if(scroll)box.scrollTop=box.scrollHeight;
+  while(box.children.length>60)box.removeChild(box.firstChild);
+}
+
+function initClanChat(){
+  if(clanChatInited)return;
+  const wrap=document.getElementById("clanChatWrap");
+  const mc=getMyClan();
+  if(!mc){wrap.innerHTML='<div class="no-clan-msg"><b>Pas de clan 🏰</b>Rejoins un clan pour accéder au chat.</div>';return;}
+  clanChatInited=true;
+  const localClans=getLocalClans();
+  const clan=localClans[mc.tag]||{emoji:"🏰",name:mc.tag};
+  wrap.innerHTML=
+    `<div class="chat-wrap">`+
+      `<div class="chat-head"><h3>${clan.emoji} ${esc(clan.name)}</h3><div class="chat-status"><span class="chat-dot off" id="ccDot"></span><span id="ccStatus">Connexion...</span></div></div>`+
+      `<div class="chat-msgs" id="clanChatMsgs"></div>`+
+      `<div class="chat-input-row"><input type="text" id="clanChatInp" class="chat-inp" placeholder="Message du clan..." maxlength="120" autocomplete="off"><button class="chat-send" id="clanChatSend">➤</button></div>`+
+    `</div>`;
+  document.getElementById("clanChatSend").addEventListener("click",sendClanMsg);
+  document.getElementById("clanChatInp").addEventListener("keydown",e=>{if(e.key==="Enter")sendClanMsg();});
+  const topic="turclique-clan-"+mc.tag.toLowerCase().replace(/[^a-z0-9]/g,"");
+  try{
+    clanChatSSE=new EventSource(NTFY_BASE+"/"+topic+"/sse");
+    clanChatSSE.addEventListener("message",e=>{
+      try{const ntfy=JSON.parse(e.data);if(!ntfy.message)return;const msg=JSON.parse(ntfy.message);if(msg.name&&msg.text)clanChatAdd(msg);}catch(_){}
+    });
+    clanChatSSE.onopen=()=>{
+      const d=document.getElementById("ccDot");
+      const s=document.getElementById("ccStatus");
+      if(d)d.className="chat-dot";
+      if(s)s.textContent="🟢 En ligne";
+    };
+  }catch(_){}
+}
+
+async function sendClanMsg(){
+  const inp=document.getElementById("clanChatInp");if(!inp)return;
+  const text=inp.value.trim();if(!text)return;
+  inp.value="";
+  const mc=getMyClan();if(!mc)return;
+  const msg={name:G.pname,food:food().e,text,ts:Date.now()};
+  const topic="turclique-clan-"+mc.tag.toLowerCase().replace(/[^a-z0-9]/g,"");
+  try{await fetch(NTFY_BASE+"/"+topic,{method:"POST",body:JSON.stringify(msg),headers:{"Content-Type":"text/plain"}});}
+  catch(e){clanChatAdd(msg);}
+}
+
+// ════════════════════════════════════
+// ADMIN
+// ════════════════════════════════════
+let adminClicks=0,adminTimer=null;
+
+// ── Stockage des bans ──
+function getBanned(){try{return JSON.parse(localStorage.getItem(BANNED_KEY)||"[]");}catch(e){return[];}}
+function saveBanned(list){localStorage.setItem(BANNED_KEY,JSON.stringify(list));}
+
+// Retourne l'entrée de ban active pour un pseudo, ou null
+function getActiveBan(name){
+  const now=Date.now();
+  return getBanned().find(b=>b.name===name&&(b.expires===-1||b.expires>now))||null;
+}
+
+// ── Vérification et affichage écran de ban ──
+function checkBanScreen(){
+  if(!G.pname||G.pname==="Joueur")return;
+  const ban=getActiveBan(G.pname);
+  const el=document.getElementById("banScreen");
+  if(ban){
+    document.getElementById("bs-reason-txt").textContent=ban.reason||"Non précisée";
+    if(ban.expires===-1){
+      document.getElementById("bs-exp-txt").textContent="Jamais (ban permanent)";
+    } else {
+      const rem=ban.expires-Date.now();
+      document.getElementById("bs-exp-txt").textContent=fmtDurLong(rem);
+    }
+    el.classList.add("on");
+    // Bloquer toute interaction jeu
+    document.getElementById("cookieBtn").style.pointerEvents="none";
+  } else {
+    el.classList.remove("on");
+    document.getElementById("cookieBtn").style.pointerEvents="";
+  }
+}
+
+function fmtDurLong(ms){
+  const s=Math.floor(ms/1000);
+  if(s<60)return s+" secondes";
+  if(s<3600)return Math.floor(s/60)+" minutes";
+  if(s<86400)return Math.floor(s/3600)+" heures";
+  return Math.floor(s/86400)+" jours";
+}
+
+// Vérifie toutes les 10s si le ban a expiré
+setInterval(checkBanScreen,10000);
+
+function isBanned(name){return!!getActiveBan(name);}
+
+document.getElementById("adminTrigger").addEventListener("click",()=>{
+  adminClicks++;
+  const dot=document.getElementById("adminDot");
+  dot.style.display="block";dot.textContent=adminClicks+"/5";
+  clearTimeout(adminTimer);
+  if(adminClicks>=5){adminClicks=0;dot.style.display="none";openAdmin();}
+  else{adminTimer=setTimeout(()=>{adminClicks=0;dot.style.display="none";},2000);}
+});
+
+function openAdmin(){document.getElementById("adminOvl").classList.add("on");renderBanned();}
+function closeAdmin(){document.getElementById("adminOvl").classList.remove("on");}
+
+function adminGiveSelf(fixed){
+  let amount=fixed!==undefined?fixed:(parseFloat(document.getElementById("adSelfAmt").value)||0)*(parseFloat(document.getElementById("adSelfMult").value)||1);
+  if(!amount||amount<=0){toast("⚠️","Montant invalide","Entre un nombre positif.");return;}
+  G.score+=amount;G.at+=amount;
+  toast("💰","Admin","+ "+fmt(amount)+" cookies !");
+  renderFast();saveGame(true);
+}
+
+async function adminGiveOther(){
+  const target=document.getElementById("adTargetName").value.trim();
+  const amount=parseFloat(document.getElementById("adTargetAmt").value)||0;
+  if(!target||!amount){toast("⚠️","Champs manquants","");return;}
+  const msg={type:"gift",from:G.pname,to:target,amount,ts:Date.now()};
+  try{
+    await fetch(NTFY_BASE+"/"+NTFY_GIFTS,{method:"POST",body:JSON.stringify(msg),headers:{"Content-Type":"text/plain"}});
+    toast("🎁","Cadeau envoyé !",fmt(amount)+" cookies à "+target);
+    document.getElementById("adTargetName").value="";
+    document.getElementById("adTargetAmt").value="";
+  }catch(e){toast("⚠️","Erreur réseau","");}
+}
+
+async function adminGiveRb(){
+  const target=document.getElementById("adRbTargetName").value.trim();
+  const amount=parseInt(document.getElementById("adRbTargetAmt").value)||0;
+  if(!target||amount<=0){toast("⚠️","Champs manquants","Pseudo et nombre requis.");return;}
+  if(amount>99){toast("⚠️","Trop élevé","Max 99 renaissances.");return;}
+  const msg={type:"rb_gift",from:G.pname,to:target,amount,ts:Date.now()};
+  try{
+    await fetch(NTFY_BASE+"/"+NTFY_RB_GIFTS,{method:"POST",body:JSON.stringify(msg),headers:{"Content-Type":"text/plain"}});
+    toast("✨","Renaissances envoyées !","+"+amount+" renaissances à "+target);
+    document.getElementById("adRbTargetName").value="";
+    document.getElementById("adRbTargetAmt").value="";
+  }catch(e){toast("⚠️","Erreur réseau","");}
+}
+
+function adminBan(){
+  const name=document.getElementById("adBanName").value.trim();
+  const reason=document.getElementById("adBanReason").value.trim()||"Aucune raison";
+  const durSec=parseInt(document.getElementById("adBanDur").value);
+  if(!name){toast("⚠️","Pseudo manquant","");return;}
+  const banned=getBanned().filter(b=>b.name!==name); // remplace un ban existant
+  const expires=durSec===-1?-1:Date.now()+durSec*1000;
+  const durLabel=durSec===-1?"permanent":(durSec===3600?"1h":durSec===86400?"24h":"7j");
+  banned.push({name,reason,expires,durLabel,ts:Date.now()});
+  saveBanned(banned);
+  document.getElementById("adBanName").value="";
+  document.getElementById("adBanReason").value="";
+  toast("🔨","Banni !",name+" ("+durLabel+") — "+reason);
+  renderBanned();
+  // Si c'est le joueur courant qui est banni, afficher l'écran immédiatement
+  if(name===G.pname)checkBanScreen();
+}
+
+function adminUnban(name){
+  saveBanned(getBanned().filter(b=>b.name!==name));
+  toast("✅","Débanni",name);
+  renderBanned();
+  if(name===G.pname)checkBanScreen();
+}
+
+function adminUnbanByName(){
+  const inp=document.getElementById("adUnbanName");
+  const name=inp.value.trim();
+  if(!name){inp.focus();inp.style.borderColor="#ef4444";setTimeout(()=>inp.style.borderColor="",1500);return;}
+  if(!getActiveBan(name)){toast("⚠️","Introuvable",name+" n'est pas banni.");return;}
+  adminUnban(name);
+  inp.value="";
+}
+
+function adminSetRb(){
+  const v=parseInt(document.getElementById("adRbVal").value);
+  if(isNaN(v)||v<0||v>99){toast("⚠️","Valeur invalide","0-99");return;}
+  G.rb=v;recomputeBonuses();toast("♻️","Renaissance","Niveau "+v);renderFast();renderSlow();saveGame(true);
+}
+
+function adminAddRb(){
+  if(G.rb>=99)return;G.rb++;recomputeBonuses();
+  toast("♻️","+1 Renaissance","Niveau "+G.rb);renderFast();renderSlow();saveGame(true);
+}
+
+function renderBanned(){
+  const el=document.getElementById("bannedList");if(!el)return;
+  // Nettoyer les bans expirés à l'affichage
+  const now=Date.now();
+  const active=getBanned().filter(b=>b.expires===-1||b.expires>now);
+  if(active.length!==getBanned().length)saveBanned(active);
+  if(!active.length){
+    el.innerHTML='<p style="font-size:.68rem;color:#6b5f8a;text-align:center;padding:6px;">Aucun banni</p>';
+    return;
+  }
+  el.innerHTML="";
+  active.forEach(b=>{
+    const row=document.createElement("div");row.className="banned-row";
+    const info=document.createElement("div");info.className="br-info";
+    const expTxt=b.expires===-1?"Permanent":fmtDurLong(b.expires-now)+" restant";
+    info.innerHTML=`<div>🔨 <b>${esc(b.name)}</b> — ${esc(b.reason)}</div><div class="br-exp">⏱ ${expTxt} (${b.durLabel||"?"})</div>`;
+    const btn=document.createElement("button");
+    btn.className="btn red sm";btn.textContent="Débannir";
+    btn.addEventListener("click",()=>adminUnban(b.name));
+    row.appendChild(info);row.appendChild(btn);
+    el.appendChild(row);
+  });
+}
+
+// ════════════════════════════════════
+// TABS & NAVIGATION
+// ════════════════════════════════════
+const TAB_IDS=["tab-game","tab-shop","tab-index","tab-ach","tab-social","tab-clan"];
+const NB_IDS=["nb0","nb1","nb2","nb3","nb4","nb5"];
+
+function goTab(t){
+  TAB_IDS.forEach((id,i)=>document.getElementById(id).classList.toggle("on",i===t));
+  NB_IDS.forEach((id,i)=>document.getElementById(id).classList.toggle("on",i===t));
+  curTab=t;
+  if(t===1){buildShop();buildPremShop();}
+  if(t===2)buildFoodGrid();
+  if(t===3)buildAchList();
+  if(t===4)renderLeaderboard();
+  if(t===5){renderMyClan();buildEmojiPicker();}
+}
+
+function showShopTab(i){
+  [0,1].forEach(j=>{
+    document.getElementById("sp"+j).classList.toggle("on",j===i);
+    document.getElementById("st"+j).classList.toggle("on",j===i);
+  });
+  if(i===1)buildPremShop();
+}
+
+function showSocialTab(i){
+  [0,1].forEach(j=>{
+    document.getElementById("socp"+j).classList.toggle("on",j===i);
+    document.getElementById("soc"+j).classList.toggle("on",j===i);
+  });
+  if(i===0)renderLeaderboard();
+  if(i===1)initChat();
+}
+
+function showClanTab(i){
+  [0,1,2,3].forEach(j=>{
+    document.getElementById("cp"+j).classList.toggle("on",j===i);
+    document.getElementById("ct"+j).classList.toggle("on",j===i);
+  });
+  if(i===0)renderMyClan();
+  if(i===1)buildEmojiPicker();
+  if(i===2)searchClans();
+  if(i===3)initClanChat();
+}
+
+// ════════════════════════════════════
+// EVENTS
+// ════════════════════════════════════
+let touching=false;
+const cookieBtn=document.getElementById("cookieBtn");
+
+// FIX #3 : reset `touching` sur touchend pour éviter les ghost clicks
+cookieBtn.addEventListener("touchstart",e=>{
+  e.preventDefault();touching=true;
+  const t=e.touches[0];doClick(t.clientX,t.clientY);
+},{passive:false});
+
+cookieBtn.addEventListener("touchend",e=>{
+  e.preventDefault();
+  // Reset différé pour intercepter le click synthétique qui suit
+  setTimeout(()=>{touching=false;},300);
+},{passive:false});
+
+cookieBtn.addEventListener("click",e=>{
+  if(touching)return; // FIX #3 : ne pas reset ici, juste ignorer
+  doClick(e.clientX,e.clientY);
+});
+
+document.getElementById("chatSendBtn").addEventListener("click",sendChatMsg);
+document.getElementById("chatInp").addEventListener("keydown",e=>{if(e.key==="Enter")sendChatMsg();});
+
+// ════════════════════════════════════
+// INIT
+// ════════════════════════════════════
+loadGame();
+checkBanScreen(); // Vérifie si le joueur est banni dès le démarrage
+goTab(0);
+renderFast();
+renderSlow();
+listenGifts();
+listenRbGifts();
+
+fetchOnlineScores();
+listenLiveScores();
+fetchOnlineClans();
+
+if(G.pname&&G.pname!=="Joueur"){
+  setTimeout(()=>broadcastScore(),2000);
+}
+</script>
+</body>
+</html>
